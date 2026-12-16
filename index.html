@@ -755,7 +755,7 @@ async function viewDashboard(){
       <div class="card kpi"><div class="ico">💵</div><div class="num" style="font-size:23px">${rs(income)}</div><div class="lbl">Total Income (completed jobs)</div></div>
       <div class="card kpi yellow"><div class="ico">💰</div><div class="num" style="font-size:23px">${rs(due)}</div><div class="lbl">Commission Receivable</div></div>
       <div class="card kpi"><div class="ico">⭐</div><div class="num">${DB.reviews.length}</div><div class="lbl">Total Reviews</div></div>
-      <div class="card kpi"><div class="ico">✅</div><div class="num" style="font-size:24px">${rs(p.commission_paid_total||0)}</div><div class="lbl">Commission Paid</div></div>
+      <div class="card kpi"><div class="ico">✅</div><div class="num" style="font-size:24px">${rs(paidTotal)}</div><div class="lbl">Commission Paid</div></div>
     <div class="card kpi"><div class="ico">🎁</div><div class="num">${settings().free_jobs} free</div><div class="lbl">Then ${settings().commission_percent}% commission</div></div>
     </div>
     ${live.length?`<div class="alert-red" style="background:#fffaeb;border-color:#fedf89;color:#93370d">⏳ ${live.length} job(s) inside the 30-minute complaint window: ${live.map(j=>esc(j.job_code||"")+" "+countdownHTML(j)).join(" · ")}</div>`:""}
