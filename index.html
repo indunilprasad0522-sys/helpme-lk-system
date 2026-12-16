@@ -1013,7 +1013,8 @@ async function viewMyProfile(){
       <div class="field"><label>Name</label><input id="pp-name" value="${esc(p.name||"")}"></div>
       <div class="field"><label>Phone</label><input id="pp-phone" value="${esc(p.phone||"")}"></div>
       <div class="field">${photoUploadHTML(p.photo_url,p.name)}</div>
-      <button class="btn btn-blue" id="pp-save">Save Changes</button>
+      <button class="btn btn-blue btn-block" id="pp-save" style="padding:14px">Save Changes</button>
+      <button class="btn btn-red btn-block" style="padding:14px;margin-top:12px" onclick="logout()">🚪 Log Out</button>
     </div>
   </div>`,true);
   bindPhotoUpload(p.photo_url);
