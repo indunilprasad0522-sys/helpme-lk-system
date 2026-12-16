@@ -327,6 +327,7 @@ function pwField(id,label,ph){return `<div class="field"><label>${label}</label>
 
 async function viewAdminLogin(){
   clearInterval(refreshTimer);
+  const _s=session.get();if(_s&&_s.role==="admin"){location.hash="#/dashboard";return viewDashboard()}
   await loadAll();
   const hasAdmin=DB.admins.some(a=>a.email&&a.password_hash);
   $("#app").innerHTML=authShell(`
@@ -364,12 +365,13 @@ async function viewAdminLogin(){
         if(!data||data.password_hash!==hash){$("#a-btn").disabled=false;return err("Wrong Email or Password")}
         session.set({role:"admin",id:data.user_id,name:data.display_name||data.full_name||data.name||"Admin",email,photo_url:data.photo_url||""});
       }
-      location.hash="#/dashboard";
+      location.hash="#/dashboard";route();
     }catch(e){$("#a-btn").disabled=false;err(e.message||"Login failed")}
   };
 }
 async function viewProviderLogin(){
   clearInterval(refreshTimer);
+  const _s=session.get();if(_s&&_s.role==="provider"){location.hash="#/provider/dashboard";return viewProviderDashboard()}
   $("#app").innerHTML=authShell(`
     <div class="intro-thanks fade-in" style="margin:0 0 20px"><h2>🙏 HELPME LK සමඟ සම්බන්ධ වූවාට ස්තූතියි.</h2><p>FIND • CONNECT • GET HELP</p></div>
     <h1 class="fade-in-d1">Provider Login</h1><p class="muted fade-in-d1" style="margin-bottom:20px">Login to see your jobs, QR code and commission.</p>
@@ -391,7 +393,7 @@ async function viewProviderLogin(){
       if(error)throw error;
       if(!data||data.password_hash!==hash){$("#p-btn").disabled=false;return err("Wrong Email or Password")}
       session.set({role:"provider",id:data.id,name:data.name,email,photo_url:data.photo_url||""});
-      location.hash="#/provider/dashboard";
+      location.hash="#/provider/dashboard";route();
     }catch(e){$("#p-btn").disabled=false;err(e.message||"Login failed")}
   };
 }
