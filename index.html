@@ -988,16 +988,17 @@ async function viewProviderDashboard(){
   const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
   $("#app").innerHTML=shell("dashboard","Dashboard","Welcome to HELPME LK",`
   <div class="provider-hero">
-    <div class="row">${avatarHTML(p,"lg")}<div class="grow">
-      <div class="small" style="opacity:.85;font-weight:700">Provider App · HELPME LK</div>
-      <h2 style="font-size:26px;margin:3px 0">${greet}, ${esc(p.name)}</h2>
-      <div class="small">✓ Verified Pro · ${esc(p.work_type||"")} · ${esc(p.city||"")}</div>
-    </div></div>
-    <div class="hero-stats">
-      <div><b>${Number(p.rating||0).toFixed(1)} ★</b><span>Rating</span></div>
-      <div><b>${p.completed_jobs||0}</b><span>Jobs Done</span></div>
-      <div><b>${rs(earnings)}</b><span>Total Earnings</span></div>
-      <div><b>${rs(p.commission_due)}</b><span>Commission Due</span></div>
+    <div class="row" style="align-items:flex-start">
+      <div class="grow"><div style="font-weight:900;letter-spacing:1px;font-size:20px">HELP ME <span style="color:#ffc107">LK</span></div>
+      <div class="small" style="opacity:.85">Find • Connect • Get Help</div></div>
+      ${avatarHTML(p,"lg")}
+    </div>
+    <h2 style="font-size:26px;margin:16px 0 4px">${greet}, ${esc(p.name)} 👋</h2>
+    <div class="small">✓ Verified Pro · ${esc(p.work_type||"")} · ${esc(p.city||"")}</div>
+    <div style="margin-top:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px 16px">
+      <div class="small" style="opacity:.9">💰 Commission to Pay</div>
+      <div style="font-size:30px;font-weight:900">${rs(p.commission_due)}</div>
+      <div class="small" style="opacity:.95">${Number(p.commission_due)?`⏳ Pay within ${Math.max(0,Number(settings().grace_period_days)-Math.floor((Date.now()-new Date(p.grace_period_start||Date.now()))/86400000))} day(s) · Maximum ${settings().grace_period_days} days`:"✅ No commission due"}</div>
     </div>
   </div>
   ${freeLeft?`<div class="setup-banner" style="background:#e9f9f1;border-color:#12b76a;color:#067647;margin-top:16px">🎁 You have <b>${freeLeft} free job(s)</b> left — no commission on those. After that, commission is ${settings().commission_percent}%.</div>`
@@ -1315,7 +1316,11 @@ function providerChartHTML(jobs,p,earnings){
   return `<div class="card" style="margin-top:16px">
     <div class="row"><h3 class="grow">📈 Your Earnings</h3><span class="badge ${growth>=0?"b-green":"b-red"}">${growth>=0?"↑":"↓"} ${Math.abs(growth)}%</span></div>
     <div style="font-size:30px;font-weight:800;margin:8px 0 2px">${rs(earnings)}</div>
-    <div class="muted small">Total Earnings · Rating ${Number(p.rating||0).toFixed(1)} ★ · ${p.completed_jobs||0} Jobs Done</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px">
+      <div style="background:linear-gradient(135deg,#1e6bff,#00b4ff);color:#fff;border-radius:16px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:900">${rs(earnings)}</div><div class="small">Total Earnings</div></div>
+      <div style="background:linear-gradient(135deg,#ff9800,#ffc107);color:#fff;border-radius:16px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:900">${Number(p.rating||0).toFixed(1)} ★</div><div class="small">Rating</div></div>
+      <div style="background:linear-gradient(135deg,#12b76a,#00c853);color:#fff;border-radius:16px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:900">${p.completed_jobs||0}</div><div class="small">Jobs Done</div></div>
+    </div>
     <div style="display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:18px">
     ${vals.map((v,i)=>`<div style="flex:1;text-align:center">
       <div class="small" style="font-weight:700">${v?Math.round(v/100)/10+"k":""}</div>
