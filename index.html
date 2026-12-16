@@ -218,6 +218,27 @@ table th{color:#7a8aa5;font-size:12px;text-transform:none;letter-spacing:0}
  .auth-card .brand-logo{max-width:200px;margin-bottom:14px}
  .intro-thanks{margin-bottom:22px!important}
 }
+
+/* QR mobile fit - no scroll */
+.auth-wrap{min-height:100dvh}
+@media(max-width:640px){
+ .auth-wrap{height:100dvh;overflow:hidden}
+ .auth-card{height:100dvh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start}
+ .auth-card .brand-logo{max-width:150px;margin-bottom:8px}
+ .intro-thanks{padding:13px 14px;margin-top:6px!important}
+ .intro-thanks h2{font-size:16px}
+ .intro-thanks p{font-size:11px;margin-top:4px}
+ .lang-btn{padding:14px 6px}
+ .avatar.lg{width:68px;height:68px;font-size:24px}
+ .star-pick span{font-size:42px}
+ .provider-hero{border-radius:20px;padding:20px}
+ .hero-stats{display:flex;gap:22px;margin-top:16px}
+ .hero-stats b{font-size:19px;display:block}
+ .hero-stats span{font-size:12px;opacity:.85}
+}
+.hero-stats{display:flex;gap:26px;margin-top:16px}
+.hero-stats b{font-size:20px;display:block}
+.hero-stats span{font-size:12px;opacity:.85}
 </style>
 </head>
 <body>
@@ -1163,7 +1184,12 @@ async function viewProviderDashboard(){
     <div class="grow"><div style="opacity:.85;font-size:13px">Good ${new Date().getHours()<12?"morning":new Date().getHours()<17?"afternoon":"evening"},</div>
     <h2>${esc(p.name)}</h2>
     <div style="opacity:.92;font-size:13px;margin-top:3px">${p.confirmed?"✓ Verified Pro · ":""}${esc(p.work_type||"")} · ${esc(p.city||"")}</div></div>
-    <span class="avail">● ${p.is_active===false?"Unavailable":"Available"}</span></div></div>
+    <span class="avail">● ${p.is_active===false?"Unavailable":"Available"}</span></div>
+    <div class="hero-stats">
+      <div><b>${Number(p.rating||0).toFixed(1)} ★</b><span>Rating</span></div>
+      <div><b>${p.completed_jobs||0}</b><span>Jobs Done</span></div>
+      <div><b>${rs(earnings)}</b><span>Total Earnings</span></div>
+    </div></div>
   <div class="grid kpis" style="margin-bottom:16px">
     <div class="card kpi"><div class="ico">🧰</div><div class="num">${jobs.filter(j=>isToday(j.created_at)).length}</div><div class="lbl">Today Jobs</div></div>
     <div class="card kpi"><div class="ico">✅</div><div class="num">${p.completed_jobs||0}</div><div class="lbl">Completed Jobs</div></div>
