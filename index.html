@@ -535,6 +535,8 @@ async function loadAll(){
     q("admins")
   ]);
   DB.providers=p.data||[];DB.jobs=j.data||[];DB.customers=c.data||[];DB.reviews=r.data||[];
+  DB.providers.forEach(pr=>{const rv=DB.reviews.filter(x=>String(x.provider_id)===String(pr.id)&&x.approved);
+    if(rv.length)pr.rating=rv.reduce((a,x)=>a+Number(x.rating||0),0)/rv.length});
   DB.services=(s.data&&s.data.length)?s.data:DEFAULT_CATEGORIES.map(name=>({name}));
   DB.settings=(st.data&&st.data[0])||{qr_message:"Thank you for choosing HELPME LK. Please rate our service.",free_jobs:5,commission_percent:10,grace_period_days:3,language:"en"};
   DB.admins=a.data||[];
