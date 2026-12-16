@@ -357,7 +357,7 @@ async function viewAdminLogin(){
           if(r.error)r=await sb.from("admins").insert({email,password_hash:hash}).select().single();
         }
         if(r.error)throw r.error;
-        session.set({role:"admin",id:r.data.id,name,email,photo_url:r.data.photo_url||""});
+        session.set({role:"admin",id:r.data.user_id,name,email,photo_url:r.data.photo_url||""});
       }else{
         const {data,error}=await sb.from("admins").select("*").eq("email",email).maybeSingle();
         if(error)throw error;
@@ -371,7 +371,8 @@ async function viewAdminLogin(){
 async function viewProviderLogin(){
   clearInterval(refreshTimer);
   $("#app").innerHTML=authShell(`
-    <h1>Provider Login</h1><p class="muted" style="margin-bottom:20px">Login to see your jobs, QR code and commission.</p>
+    <div class="intro-thanks fade-in" style="margin:0 0 20px"><h2>🙏 HELPME LK සමඟ සම්බන්ධ වූවාට ස්තූතියි.</h2><p>FIND • CONNECT • GET HELP</p></div>
+    <h1 class="fade-in-d1">Provider Login</h1><p class="muted fade-in-d1" style="margin-bottom:20px">Login to see your jobs, QR code and commission.</p>
     ${setupBanner()}<div id="auth-err"></div>
     <div class="field"><label>Email Address</label><input id="p-email" type="email" placeholder="you@example.com" autocomplete="email"></div>
     ${pwField("p-pass","Password","••••••••")}
