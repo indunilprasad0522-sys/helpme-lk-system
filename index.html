@@ -869,11 +869,41 @@ async function viewProviderProfile(id){
     <div class="row wrap"><button class="btn btn-ghost btn-sm" onclick="editProvider('${p.id}')">Edit</button>
     <button class="btn btn-ghost btn-sm" onclick="toggleProvider('${p.id}');setTimeout(route,600)">${p.is_active===false?"Activate":"Deactivate"}</button>
     ${p.confirmed?"":`<button class="btn btn-green btn-sm" onclick="confirmProvider('${p.id}')">✓ Confirm</button>`}</div></div></div>
-  ${freeLeft?`<div class="setup-banner" style="background:#e9f9f1;border-color:#12b76a;color:#067647">🎁 You have <b>${freeLeft} free job(s)</b> left — no commission on those. After that, commission is ${settings().commission_percent}%.</div>`
-  :`<div class="setup-banner">💰 Commission is ${settings().commission_percent}% of each job price. Please pay within ${settings().grace_period_days} days.</div>`}
-  <div class="card"><div class="row"><h3 class="grow">🧾 Recent Jobs</h3><a class="btn btn-ghost btn-sm" href="#/provider/jobs">View All</a></div>
-    ${providerJobsTable(jobs.slice(0,5))}</div>
-  </div>`,true);
+  <div class="grid kpis" style="margin-bottom:16px">
+    <div class="card kpi"><div class="ico">✅</div><div class="num">${p.completed_jobs||0}</div><div class="lbl">Completed Jobs</div></div>
+    <div class="card kpi"><div class="ico">💵</div><div class="num" style="font-size:22px">${rs(revenue)}</div><div class="lbl">Total Revenue</div></div>
+    <div class="card kpi yellow"><div class="ico">💰</div><div class="num" style="font-size:22px">${rs(p.commission_due)}</div><div class="lbl">Commission Due · ${g.label}</div></div>
+    <div class="card kpi"><div class="ico">⭐</div><div class="num">${Number(p.rating||0).toFixed(1)}</div><div class="lbl">Rating (${reviews.length})</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><h3 style="margin-bottom:14px">🧾 Jobs</h3>${providerJobsTable(jobs.slice(0,8))}</div>
+    <div class="card"><h3 style="margin-bottom:14px">🔳 QR Code</h3>${qrSectionHTML(p,true)}</div>
+  </div>`);
+}
+async function viewProviderDashboard(){
+  const p=await myProvider();if(!p)return;
+  const jobs=DB.jobs.filter(j=>String(j.provider_id)===String(p.id));
+  const earnings=jobs.filter(j=>String(j.status).toLowerCase()==="completed").reduce((a,j)=>a+Number(j.price||0),0);
+  const freeLeft=Math.max(0,Number(settings().free_jobs)-(p.completed_jobs||0));
+  const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+  $("#app").innerHTML=shell("dashboard","Dashboard","Welcome to HELPME LK",`
+  <div class="provider-hero">
+    <div class="row">${avatarHTML(p,"lg")}<div class="grow">
+      <div class="small" style="opacity:.85;font-weight:700">Provider App · HELPME LK</div>
+      <h2 style="font-size:26px;margin:3px 0">${greet}, ${esc(p.name)}</h2>
+      <div class="small">✓ Verified Pro · ${esc(p.work_type||"")} · ${esc(p.city||"")}</div>
+    </div></div>
+    <div class="hero-stats">
+      <div><b>${Number(p.rating||0).toFixed(1)} ★</b><span>Rating</span></div>
+      <div><b>${p.completed_jobs||0}</b><span>Jobs Done</span></div>
+      <div><b>${rs(earnings)}</b><span>Total Earnings</span></div>
+      <div><b>${rs(p.commission_due)}</b><span>Commission Due</span></div>
+    </div>
+  </div>
+  ${freeLeft?`<div class="setup-banner" style="background:#e9f9f1;border-color:#12b76a;color:#067647;margin-top:16px">🎁 You have <b>${freeLeft} free job(s)</b> left — no commission on those. After that, commission is ${settings().commission_percent}%.</div>`
+  :`<div class="setup-banner" style="margin-top:16px">💰 Commission is ${settings().commission_percent}% of each job price. Please pay within ${settings().grace_period_days} days.</div>`}
+  `,true);
+  autoRefresh(viewProviderDashboard);
 }
 let pJobTab="ALL";
 async function viewProviderJobs(){
