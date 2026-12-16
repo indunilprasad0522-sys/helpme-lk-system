@@ -720,6 +720,7 @@ async function viewProviders(){
       <button class="btn btn-ghost btn-sm" onclick="toggleProvider('${p.id}')">${p.is_active===false?"Activate":"Deactivate"}</button>
       ${p.confirmed?"":`<button class="btn btn-green btn-sm" onclick="confirmProvider('${p.id}')">✓ Confirm</button>`}
       <button class="btn btn-red btn-sm" onclick="warnProvider('${p.id}')">Warn</button>
+      <button class="btn btn-red btn-sm" onclick="deleteProvider('${p.id}')">Remove</button>
     </td></tr>`).join("")}</tbody></table></div>`
   :`<div class="empty"><div class="big">👷</div>No providers yet.<br><br><a class="btn btn-blue" href="#/providers/new">＋ Add First Provider</a></div>`}</div>`);
   const inp=$(".searchbox input");if(inp&&provSearch){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}
@@ -735,6 +736,10 @@ function warnProvider(id){const p=providerById(id);
   <button class="btn btn-yellow" id="w-save">Save Warning</button></div>`);
   $("#w-save").onclick=async()=>{const r=await sb.from("providers").update({warning_note:$("#w-reason").value.trim(),warning_issued_at:new Date().toISOString()}).eq("id",id);
     if(r.error)return toast(r.error.message,"err-t");closeModal();toast("Warning saved","ok-t");route()}}
+function deleteProvider(id){const p=providerById(id);
+  confirmModal("Remove provider?",`Remove <b>${esc(p.name)}</b> from HELPME LK? Their login and QR will stop working. Job and review history stays in the system.`,
+  async()=>{const r=await sb.from("providers").delete().eq("id",id);
+    if(r.error)return toast(r.error.message,"err-t");toast("Provider removed","ok-t");location.hash="#/providers";route()})}
 function editProvider(id){const p=providerById(id);
   const cats=[...new Set([...DB.services.map(x=>x.name),p.work_type].filter(Boolean))];
   openModal(`<h2 style="margin-bottom:16px">Edit Provider</h2>
@@ -1184,7 +1189,7 @@ async function viewProviderDashboard(){
     <div class="grow"><div style="opacity:.85;font-size:13px">Good ${new Date().getHours()<12?"morning":new Date().getHours()<17?"afternoon":"evening"},</div>
     <h2>${esc(p.name)}</h2>
     <div style="opacity:.92;font-size:13px;margin-top:3px">${p.confirmed?"✓ Verified Pro · ":""}${esc(p.work_type||"")} · ${esc(p.city||"")}</div></div>
-    <span class="avail">● ${p.is_active===false?"Unavailable":"Available"}</span></div>
+</div>
     <div class="hero-stats">
       <div><b>${Number(p.rating||0).toFixed(1)} ★</b><span>Rating</span></div>
       <div><b>${p.completed_jobs||0}</b><span>Jobs Done</span></div>
