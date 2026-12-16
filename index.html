@@ -353,6 +353,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(30,107,255,.45);b
 .skeleton{border-radius:16px;background:linear-gradient(100deg,#e8f0fd 40%,#f7fbff 50%,#e8f0fd 60%);background-size:200% 100%;animation:shimmer 1.2s infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
 .empty{border:2px dashed rgba(30,107,255,.25);border-radius:20px}
+
+/* Bottom bar redesign - clean floating pill */
+.app-brand{font-weight:800;letter-spacing:2px;font-size:12px;color:#1e6bff}
+@media(max-width:900px){
+ .bottomnav{display:flex!important;align-items:center;gap:2px;padding:8px 10px;overflow:visible}
+ .bottomnav a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:10px;font-weight:600;color:#5b6b84;padding:7px 2px;border-radius:999px;white-space:nowrap}
+ .bottomnav a .n-ico{font-size:19px;line-height:1}
+ .bottomnav a.on{background:linear-gradient(120deg,#0b3d91,#1e6bff);color:#fff;flex:1.25 1 0}
+ .topbar .avatar{width:46px;height:46px;border:3px solid #fff;box-shadow:0 6px 18px rgba(11,61,145,.25)}
+ .main{padding-bottom:104px}
+}
+
+@media(max-width:900px){
+ .provider-nav a:nth-child(3) .n-ico{background:linear-gradient(135deg,#ffc107,#ff9800);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin-top:-26px;box-shadow:0 10px 22px rgba(255,152,0,.45);border:4px solid #fff;font-size:20px}
+ .provider-nav a:nth-child(3).on{background:none;color:#0b3d91}
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -529,12 +548,12 @@ function shell(active,title,sub,content,isProvider=false){
     <button class="nav-item" style="background:none;text-align:left;width:100%" onclick="logout()"><span class="n-ico">🚪</span>Logout</button>
   </aside>
   <main class="main">
-    <div class="topbar"><div class="grow"><h1>${esc(title)}</h1><div class="sub">${esc(sub||"")}</div></div>
+    <div class="topbar"><div class="grow"><div class="app-brand">HELP ME LK</div><h1>${esc(title)}</h1><div class="sub">${esc(sub||"")}</div></div>${isProvider?avatarHTML(s):""}
     ${isProvider?"":`<a class="btn btn-yellow" href="#/jobs/new">＋ New Job</a>`}</div>
     ${setupBanner()}${content}
   </main>
-  <nav class="bottomnav">${nav.map(([k,i,l])=>`<a class="${active===k?"on":""}" href="${base}${k}"><span class="n-ico">${i}</span>${l}</a>`).join("")}
-  <a href="#" onclick="logout();return false"><span class="n-ico">🚪</span>Logout</a></nav>
+  <nav class="bottomnav ${isProvider?"provider-nav":"admin-nav"}">${nav.map(([k,i,l])=>`<a class="${active===k?"on":""}" href="${base}${k}"><span class="n-ico">${i}</span>${l}</a>`).join("")}
+</nav>
   </div>`;
 }
 function logout(){session.clear();location.hash="#/login"}
