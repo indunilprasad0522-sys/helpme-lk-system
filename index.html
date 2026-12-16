@@ -1210,40 +1210,68 @@ async function viewReviewPage(token){
     catch(e){console.warn("Auto-complete failed",e)}
   }
   const fresh=providerById(p.id)||p;
+  let step=1,custName="",custComment="";
+  const stepLabel=()=>({si:`පියවර ${step} / 4`,en:`Step ${step} of 4`,ta:`படி ${step} / 4`}[reviewLang]);
+  const nextLabel=()=>({si:"ඊළඟට →",en:"Next →",ta:"அடுத்து →"}[reviewLang]);
+  const backLabel=()=>({si:"← ආපසු",en:"← Back",ta:"← பின்"}[reviewLang]);
   const render=()=>{
-    $("#app").innerHTML=`<div class="auth-wrap"><div class="auth-card">
-      <img class="brand-logo fade-in" src="${LOGO}" alt="HELP ME LK">
-      <div class="intro-thanks fade-in"><h2>🙏 ${t().intro}</h2><p>${t().introSub}</p></div>
-      <p class="muted fade-in-d1" style="text-align:center;margin-top:18px;font-weight:700">${t().selectLang}</p>
-      <div class="lang-btns fade-in-d1">
+    let body="";
+    if(step===1)body=`
+      <p class="muted" style="text-align:center;font-weight:700">${t().selectLang}</p>
+      <div class="lang-btns">
         <button class="lang-btn ${reviewLang==="si"?"on":""}" onclick="reviewLang='si';window._rr()">සිංහල</button>
         <button class="lang-btn ${reviewLang==="en"?"on":""}" onclick="reviewLang='en';window._rr()">English</button>
         <button class="lang-btn ${reviewLang==="ta"?"on":""}" onclick="reviewLang='ta';window._rr()">தமிழ்</button>
       </div>
-      <div class="fade-in-d2" style="text-align:center">${avatarHTML(fresh,"lg")}
+      <div style="text-align:center;margin-top:8px">${avatarHTML(fresh,"lg")}
         <h2 style="margin-top:10px">${esc(fresh.name)}</h2>
         <p class="muted">${esc(fresh.work_type||"")} · ${esc(fresh.city||"")}</p>
         <p class="small" style="margin-top:12px;background:#f7faff;border:1px solid #e2ecfd;padding:12px;border-radius:14px">${esc(fresh.qr_message||settings().qr_message||"")}</p>
-      </div>
-      <h3 style="text-align:center;margin:20px 0 4px">${t().rate}</h3>
+      </div>`;
+    if(step===2)body=`
+      <h3 style="text-align:center;margin-bottom:16px">${t().yourName}</h3>
+      <div class="field"><input id="r-name" placeholder="${t().yourName}" value="${esc(custName)}" style="font-size:17px;padding:15px"></div>`;
+    if(step===3)body=`
+      <div style="text-align:center">${avatarHTML(fresh,"lg")}<h2 style="margin-top:10px">${esc(fresh.name)}</h2></div>
+      <h3 style="text-align:center;margin:18px 0 4px">${t().rate}</h3>
       <div class="star-pick" style="text-align:center" id="star-pick">
-        ${[1,2,3,4,5].map(n=>`<span data-n="${n}" class="${n<=reviewRating?"on":""}">★</span>`).join("")}</div>
-      <div class="field" style="margin-top:16px"><label>${t().yourName} *</label><input id="r-name" placeholder="${t().yourName}"></div>
-      <div class="field"><label>${t().writeReview}</label><textarea id="r-comment" rows="3"></textarea></div>
-      <div id="r-err"></div>
-      <button class="btn btn-yellow btn-block" id="r-submit" style="padding:15px;font-size:16px">${t().submit}</button>
+        ${[1,2,3,4,5].map(n=>`<span data-n="${n}" class="${n<=reviewRating?"on":""}">★</span>`).join("")}</div>`;
+    if(step===4)body=`
+      <div style="text-align:center"><div>${starsHTML(reviewRating)}</div>
+      <h3 style="margin:14px 0 16px">${t().writeReview}</h3></div>
+      <div class="field"><textarea id="r-comment" rows="4" style="font-size:16px">${esc(custComment)}</textarea></div>`;
+    $("#app").innerHTML=`<div class="auth-wrap"><div class="auth-card">
+      <img class="brand-logo fade-in" src="${LOGO}" alt="HELP ME LK">
+      <div class="intro-thanks fade-in"><h2>🙏 ${t().intro}</h2><p>${t().introSub}</p></div>
+      <div class="fade-in-d1" style="margin-top:20px">
+        <div class="row" style="justify-content:space-between"><b class="small">${stepLabel()}</b>
+        <span class="muted small">${Math.round(step/4*100)}%</span></div>
+        <div class="progress" style="margin:8px 0 20px"><i style="width:${step/4*100}%"></i></div>
+        <div class="fade-in" key="${step}">${body}</div>
+        <div id="r-err"></div>
+        <div class="row" style="margin-top:18px">
+          ${step>1?`<button class="btn btn-ghost" id="r-back">${backLabel()}</button>`:""}
+          <button class="btn ${step===4?"btn-yellow":"btn-blue"} grow" id="r-next" style="padding:15px;font-size:16px">${step===4?t().submit:nextLabel()}</button>
+        </div>
+      </div>
     </div></div>`;
-    $$("#star-pick span").forEach(s=>s.onclick=()=>{reviewRating=Number(s.dataset.n);
+    const err=m=>{$("#r-err").innerHTML=`<div class="err">${esc(m)}</div>`};
+    $$("#star-pick span").forEach(sp=>sp.onclick=()=>{reviewRating=Number(sp.dataset.n);
       $$("#star-pick span").forEach(x=>x.classList.toggle("on",Number(x.dataset.n)<=reviewRating))});
-    $("#r-submit").onclick=async()=>{
-      const name=$("#r-name").value.trim();
-      if(!name||!reviewRating){$("#r-err").innerHTML=`<div class="err">${reviewLang==="si"?"නම සහ තරු ගණන ඇතුළත් කරන්න.":reviewLang==="ta"?"பெயர் மற்றும் நட்சத்திர மதிப்பீட்டை உள்ளிடவும்.":"Please enter your name and star rating."}</div>`;return}
-      $("#r-submit").disabled=true;
+    const back=$("#r-back");if(back)back.onclick=()=>{step--;render()};
+    $("#r-next").onclick=async()=>{
+      if(step===2){custName=$("#r-name").value.trim();
+        if(!custName)return err(reviewLang==="si"?"කරුණාකර ඔබේ නම ඇතුළත් කරන්න.":reviewLang==="ta"?"உங்கள் பெயரை உள்ளிடவும்.":"Please enter your name.")}
+      if(step===3&&!reviewRating)return err(reviewLang==="si"?"කරුණාකර තරු ගණන තෝරන්න.":reviewLang==="ta"?"நட்சத்திர மதிப்பீட்டைத் தேர்ந்தெடுக்கவும்.":"Please select a star rating.");
+      if(step<4){step++;render();return}
+      custComment=$("#r-comment").value.trim();
+      $("#r-next").disabled=true;
       const r=await sb.from("reviews").insert({provider_id:fresh.id,job_id:completedJobId,
-        customer_name:name,provider_name:fresh.name,language:reviewLang,rating:reviewRating,
-        comment:$("#r-comment").value.trim(),approved:false});
-      if(r.error){$("#r-submit").disabled=false;$("#r-err").innerHTML=`<div class="err">${esc(r.error.message)}</div>`;return}
+        customer_name:custName,provider_name:fresh.name,language:reviewLang,rating:reviewRating,
+        comment:custComment,approved:false});
+      if(r.error){$("#r-next").disabled=false;return err(r.error.message)}
       $("#app").innerHTML=`<div class="auth-wrap"><div class="auth-card" style="text-align:center">
+        <img class="brand-logo fade-in" src="${LOGO}" alt="HELP ME LK">
         <svg class="tick-wrap" viewBox="0 0 110 110"><circle class="tick-circle" cx="55" cy="55" r="48"/><path class="tick-mark" d="M35 56 L50 71 L77 40"/></svg>
         <h1>${t().thanks}</h1><p class="muted" style="margin:10px 0 22px">${t().submitted}</p>
         <div>${starsHTML(reviewRating)}</div>
