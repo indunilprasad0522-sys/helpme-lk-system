@@ -306,6 +306,17 @@ table th{color:#7a8aa5;font-size:12px;text-transform:none;letter-spacing:0}
  .card{padding:16px}
 }
 @media(max-width:380px){.main{padding:12px 12px 92px}.hero-stats{gap:14px}.hero-stats b{font-size:17px}}
+
+/* App fit - no scrolling */
+html,body{overflow-x:hidden}
+@media(max-width:900px){
+ body{overflow:hidden}
+ .main{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ .topbar{flex:none}
+ .provider-hero{flex:none}
+ .setup-banner{flex:none}
+ .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:50}
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
