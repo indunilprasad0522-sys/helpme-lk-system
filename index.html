@@ -392,6 +392,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(30,107,255,.45);b
  .hero-stats>div{min-width:70px}
 }
 @media(min-width:901px){.bottomnav{display:none!important}}
+
+.n-ico svg{width:21px;height:21px;display:block}
+.sidebar .n-ico svg{width:19px;height:19px}
+@media(max-width:900px){.bottomnav a .n-ico svg{width:22px;height:22px}.provider-nav a:nth-child(3) .n-ico svg{width:23px;height:23px}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -551,6 +555,7 @@ function autoRefresh(fn){clearInterval(refreshTimer);refreshTimer=setInterval(as
 </script>
 <script>
 /* ================= LAYOUT ================= */
+const NAV_ICONS={"dashboard": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10\"/></svg>", "jobs": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7h16M4 12h16M4 17h10\"/></svg>", "qr": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01\"/></svg>", "commission": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2v20M17 6.5c-.8-1.2-2.6-2-5-2-3 0-5 1.6-5 3.8 0 5.4 10 3 10 7.4 0 2.2-2 3.8-5 3.8-2.4 0-4.2-.8-5-2\"/></svg>", "profile": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z\"/></svg>", "providers": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M15.5 3.1a4 4 0 0 1 0 7.8\"/></svg>", "customers": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z\"/></svg>", "reviews": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z\"/></svg>", "settings": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z\"/></svg>"};
 const ADMIN_NAV=[["dashboard","▦","Dashboard"],["jobs","▤","Jobs"],["providers","◉","Providers"],["customers","◎","Customers"],["commission","◈","Commission"],["reviews","★","Reviews"],["settings","⚙","Settings"]];
 const PROVIDER_NAV=[["dashboard","▦","Dashboard"],["jobs","▤","My Jobs"],["qr","▣","My QR"],["commission","◈","Commission"],["profile","◉","Profile"]];
 function setupBanner(){return sb?"":`<div class="setup-banner">⚠️ Setup needed: paste your Supabase <b>anon key</b> into the CONFIG at the top of this file (SUPABASE_ANON_KEY) to connect the live database.</div>`}
@@ -561,7 +566,7 @@ function shell(active,title,sub,content,isProvider=false){
   return `<div class="layout">
   <aside class="sidebar">
     <img class="brand-logo" src="${LOGO}" alt="HELP ME LK"><div class="muted" style="padding:0 8px 10px;font-weight:700">${isProvider?"Provider App":"Admin Panel"}</div>
-    ${nav.map(([k,i,l])=>`<a class="nav-item ${active===k?"on":""}" href="${base}${k}"><span class="n-ico">${i}</span>${l}</a>`).join("")}
+    ${nav.map(([k,i,l])=>`<a class="nav-item ${active===k?"on":""}" href="${base}${k}"><span class="n-ico">${NAV_ICONS[k]||i}</span><span>${l}</span></a>`).join("")}
     <div class="spacer"></div>
     ${isProvider?"":`<a class="btn btn-yellow btn-block" href="#/jobs/new" style="margin-bottom:10px">＋ New Job</a>`}
     <div class="row" style="padding:10px 8px">${avatarHTML(s)}<div class="grow" style="min-width:0"><b class="small">${esc(s?.name||"")}</b><div class="muted" style="overflow:hidden;text-overflow:ellipsis">${esc(s?.email||"")}</div></div></div>
@@ -572,7 +577,7 @@ function shell(active,title,sub,content,isProvider=false){
     ${isProvider?"":`<a class="btn btn-yellow" href="#/jobs/new">＋ New Job</a>`}</div>
     ${setupBanner()}${content}
   </main>
-  <nav class="bottomnav ${isProvider?"provider-nav":"admin-nav"}">${nav.map(([k,i,l])=>`<a class="${active===k?"on":""}" href="${base}${k}"><span class="n-ico">${i}</span>${l}</a>`).join("")}
+  <nav class="bottomnav ${isProvider?"provider-nav":"admin-nav"}">${nav.map(([k,i,l])=>`<a class="${active===k?"on":""}" href="${base}${k}"><span class="n-ico">${NAV_ICONS[k]||i}</span><span>${l}</span></a>`).join("")}
 </nav>
   </div>`;
 }
