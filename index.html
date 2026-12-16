@@ -1015,7 +1015,7 @@ async function viewProviderDashboard(){
   </div>
   ${freeLeft?`<div class="setup-banner" style="background:#e9f9f1;border-color:#12b76a;color:#067647;margin-top:16px">🎁 You have <b>${freeLeft} free job(s)</b> left — no commission on those. After that, commission is ${settings().commission_percent}%.</div>`
   :`<div class="setup-banner" style="margin-top:16px">💰 Commission is ${settings().commission_percent}% of each job price. Please pay within ${settings().grace_period_days} days.</div>`}
-  ${providerChartHTML(jobs,p,earnings)}
+  ${providerChartHTML(jobs,p,earnings)}${providerInsightsHTML(jobs,p,earnings)}
   `,true);
   autoRefresh(viewProviderDashboard);
 }
@@ -1342,6 +1342,33 @@ function providerChartHTML(jobs,p,earnings){
       <div style="height:${Math.max(6,v/max*82)}px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#00c2ff,#1e6bff);margin:5px 0"></div>
       <div class="muted" style="font-size:11px">${days[i].toLocaleDateString("en",{weekday:"narrow"})}</div></div>`).join("")}
     </div></div>`}
+
+
+function providerInsightsHTML(jobs,p,earnings){
+  const done=jobs.filter(j=>String(j.status).toLowerCase()==="completed").length;
+  const active=jobs.filter(j=>String(j.status).toLowerCase()==="in_progress").length;
+  const pend=jobs.filter(j=>String(j.status).toLowerCase()==="new").length;
+  const tot=Math.max(done+active+pend,1);
+  const rating=Number(p.rating||0), freeLeft=Math.max(0,Number(settings().free_jobs)-(p.completed_jobs||0));
+  const donut=(v,c)=>`conic-gradient(${c} ${v/tot*360}deg,#e3edfd 0)`;
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+    <div class="card" style="text-align:center;margin:0"><h3>⭐ Rating</h3>
+      <div style="width:104px;height:104px;border-radius:50%;margin:14px auto;background:conic-gradient(#ffc107 ${rating/5*360}deg,#e3edfd 0);display:flex;align-items:center;justify-content:center">
+      <div style="width:78px;height:78px;border-radius:50%;background:#fff;color:#10233f;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:22px">${rating.toFixed(1)}</b><span class="small">/ 5 ★</span></div></div>
+      <div class="muted small">${rating>=4.5?"Excellent service 🌟":rating>=3.5?"Good service 👍":rating>0?"Keep improving 💪":"No reviews yet"}</div></div>
+    <div class="card" style="text-align:center;margin:0"><h3>🧾 Jobs</h3>
+      <div style="width:104px;height:104px;border-radius:50%;margin:14px auto;background:${donut(done,"#12b76a")};display:flex;align-items:center;justify-content:center">
+      <div style="width:78px;height:78px;border-radius:50%;background:#fff;color:#10233f;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:22px">${done}</b><span class="small">Completed</span></div></div>
+      <div class="muted small">Active ${active} · Pending ${pend}</div></div>
+    <div class="card" style="margin:0"><h3>🎁 Free Jobs</h3>
+      <div style="font-size:28px;font-weight:900;margin:10px 0">${freeLeft} <span class="small muted">/ ${settings().free_jobs} left</span></div>
+      <div class="progress"><i style="width:${freeLeft/Number(settings().free_jobs)*100}%"></i></div>
+      <div class="muted small" style="margin-top:8px">${freeLeft?"No commission on these jobs":"Commission "+settings().commission_percent+"% applies now"}</div></div>
+    <div class="card" style="margin:0"><h3>💰 Commission</h3>
+      <div style="font-size:28px;font-weight:900;margin:10px 0">${rs(p.commission_due)}</div>
+      <div class="progress"><i style="width:${Number(p.commission_due)?100:0}%;background:linear-gradient(90deg,#ff9800,#f44336)"></i></div>
+      <div class="muted small" style="margin-top:8px">${Number(p.commission_due)?"Pay within "+settings().grace_period_days+" days":"✅ Nothing to pay"}</div></div>
+  </div>`}
 
 /* ================= ROUTER ================= */
 async function route(){
