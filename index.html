@@ -317,6 +317,23 @@ html,body{overflow-x:hidden}
  .setup-banner{flex:none}
  .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:50}
 }
+
+/* TikTok reference design - adapted to HELPME LK */
+body{background-image:radial-gradient(rgba(30,107,255,.10) 1px,transparent 1px);background-size:22px 22px}
+.card{border-radius:20px;border:1px solid rgba(30,107,255,.08);box-shadow:0 10px 30px rgba(11,61,145,.06)}
+.btn{border-radius:999px}
+@media(max-width:900px){
+ .bottomnav{left:12px!important;right:12px!important;bottom:12px!important;border-radius:999px;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid rgba(30,107,255,.14);
+  box-shadow:0 16px 40px rgba(11,61,145,.22);padding:8px}
+ .bottomnav a{border-radius:999px;padding:8px 6px;transition:all .25s}
+ .bottomnav a.on{background:linear-gradient(120deg,#0b3d91,#1e6bff);color:#fff;flex:1.4}
+ .bottomnav a .n-ico{font-size:19px}
+}
+.auth-wrap{background:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(160deg,#071a3a,#0b3d91 60%,#1e6bff);background-size:22px 22px,cover}
+.auth-card{border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.sidebar .nav-item{border-radius:999px}
+.sidebar .nav-item.on{background:linear-gradient(120deg,#0b3d91,#1e6bff);color:#fff}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
