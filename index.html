@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>HELPME LK — Admin & Provider System</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -288,6 +288,14 @@ table th{color:#7a8aa5;font-size:12px;text-transform:none;letter-spacing:0}
 .provider-hero>*,.qr-card>*,.intro-thanks>*{position:relative;z-index:1}
 @media(max-width:640px){.provider-hero::after,.qr-card::after{font-size:10px;right:14px;bottom:9px}}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e6bff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HELPME LK">
+<link rel="apple-touch-icon" href="icon.png">
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </head>
 <body>
 <div id="app"></div>
