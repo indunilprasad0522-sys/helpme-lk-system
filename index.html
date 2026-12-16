@@ -138,6 +138,13 @@ tr:hover td{background:#f7faff}
   .topbar h1{font-size:21px}
   .kpi .num{font-size:22px}
 }
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeUp .9s ease both}
+.fade-in-d1{animation:fadeUp .9s .25s ease both}
+.fade-in-d2{animation:fadeUp .9s .5s ease both}
+.intro-thanks{background:linear-gradient(135deg,#1E6BFF,#0B3D91);color:#fff;border-radius:18px;padding:22px 18px;text-align:center;margin-top:18px;box-shadow:0 14px 30px rgba(30,107,255,.28)}
+.intro-thanks h2{color:#fff;font-size:21px;line-height:1.35}
+.intro-thanks p{color:#ffe9a8;font-weight:700;margin-top:7px;font-size:13px;letter-spacing:.4px}
 </style>
 </head>
 <body>
@@ -186,9 +193,9 @@ const DISTRICTS = Object.keys(CITIES);
 const ALL_CITIES = [...new Set(Object.values(CITIES).flat())].sort();
 const DEFAULT_CATEGORIES = ["Plumber","Electrician","Carpenter","Painter","Mason","AC Technician","CCTV Technician","Welder","Tile Worker","Cleaner","Gardener","Mechanic"];
 const I18N = {
-en:{rate:"Rate our service",yourName:"Your Name",writeReview:"Write your review (optional)",submit:"Submit Review",thanks:"Thank You!",submitted:"Your review was submitted successfully.",done:"Done",selectLang:"Select your language",invalid:"Invalid QR Code",invalidSub:"This QR code is not valid. Please contact HELPME LK."},
-si:{rate:"අපගේ සේවාව ඇගයීමට ලක් කරන්න",yourName:"ඔබේ නම",writeReview:"ඔබේ අදහස ලියන්න (අත්‍යවශ්‍ය නොවේ)",submit:"ඇගයීම යොමු කරන්න",thanks:"ස්තූතියි!",submitted:"ඔබේ ඇගයීම සාර්ථකව ලැබුණි.",done:"හරි",selectLang:"ඔබේ භාෂාව තෝරන්න",invalid:"වලංගු නොවන QR කේතයකි",invalidSub:"මෙම QR කේතය වලංගු නැත. HELPME LK අමතන්න."},
-ta:{rate:"எங்கள் சேவையை மதிப்பிடுங்கள்",yourName:"உங்கள் பெயர்",writeReview:"உங்கள் கருத்தை எழுதுங்கள் (விருப்பம்)",submit:"மதிப்பீட்டைச் சமர்ப்பிக்கவும்",thanks:"நன்றி!",submitted:"உங்கள் மதிப்பீடு வெற்றிகரமாகச் சமர்ப்பிக்கப்பட்டது.",done:"முடிந்தது",selectLang:"உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",invalid:"தவறான QR குறியீடு",invalidSub:"இந்த QR குறியீடு செல்லுபடியாகாது. HELPME LK ஐத் தொடர்பு கொள்ளவும்."}
+en:{intro:"Thank you for choosing HELPME LK.",introSub:"FIND • CONNECT • GET HELP",rate:"Rate our service",yourName:"Your Name",writeReview:"Write your review (optional)",submit:"Submit Review",thanks:"Thank You!",submitted:"Your review was submitted successfully.",done:"Done",selectLang:"Select your language",invalid:"Invalid QR Code",invalidSub:"This QR code is not valid. Please contact HELPME LK."},
+si:{intro:"HELPME LK සමඟ සම්බන්ධ වූවාට ස්තූතියි.",introSub:"FIND • CONNECT • GET HELP",rate:"අපගේ සේවාව ඇගයීමට ලක් කරන්න",yourName:"ඔබේ නම",writeReview:"ඔබේ අදහස ලියන්න (අත්‍යවශ්‍ය නොවේ)",submit:"ඇගයීම යොමු කරන්න",thanks:"ස්තූතියි!",submitted:"ඔබේ ඇගයීම සාර්ථකව ලැබුණි.",done:"හරි",selectLang:"ඔබේ භාෂාව තෝරන්න",invalid:"වලංගු නොවන QR කේතයකි",invalidSub:"මෙම QR කේතය වලංගු නැත. HELPME LK අමතන්න."},
+ta:{intro:"HELPME LK உடன் இணைந்ததற்கு நன்றி.",introSub:"FIND • CONNECT • GET HELP",rate:"எங்கள் சேவையை மதிப்பிடுங்கள்",yourName:"உங்கள் பெயர்",writeReview:"உங்கள் கருத்தை எழுதுங்கள் (விருப்பம்)",submit:"மதிப்பீட்டைச் சமர்ப்பிக்கவும்",thanks:"நன்றி!",submitted:"உங்கள் மதிப்பீடு வெற்றிகரமாகச் சமர்ப்பிக்கப்பட்டது.",done:"முடிந்தது",selectLang:"உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",invalid:"தவறான QR குறியீடு",invalidSub:"இந்த QR குறியீடு செல்லுபடியாகாது. HELPME LK ஐத் தொடர்பு கொள்ளவும்."}
 };
 
 /* ================= UTILS ================= */
@@ -1132,7 +1139,7 @@ async function viewProviderProfile(){
 }
 
 /* ================= QR REVIEW (PUBLIC) ================= */
-let reviewLang="en",reviewRating=0;
+let reviewLang="si",reviewRating=0;
 async function viewReviewPage(token){
   clearInterval(refreshTimer);reviewRating=0;
   $("#app").innerHTML=`<div class="auth-wrap"><div class="auth-card" style="text-align:center">
@@ -1161,13 +1168,14 @@ async function viewReviewPage(token){
     $("#app").innerHTML=`<div class="auth-wrap"><div class="auth-card">
       <div class="logo" style="padding:0;justify-content:center"><div class="logo-mark">H</div>
       <div style="text-align:left"><b>HELP<span>ME</span> LK</b><small>Find • Connect • Get Help</small></div></div>
-      <p class="muted" style="text-align:center;margin-top:18px;font-weight:700">${t().selectLang}</p>
-      <div class="lang-btns">
+      <div class="intro-thanks fade-in"><h2>🙏 ${t().intro}</h2><p>${t().introSub}</p></div>
+      <p class="muted fade-in-d1" style="text-align:center;margin-top:18px;font-weight:700">${t().selectLang}</p>
+      <div class="lang-btns fade-in-d1">
         <button class="lang-btn ${reviewLang==="si"?"on":""}" onclick="reviewLang='si';window._rr()">සිංහල</button>
         <button class="lang-btn ${reviewLang==="en"?"on":""}" onclick="reviewLang='en';window._rr()">English</button>
         <button class="lang-btn ${reviewLang==="ta"?"on":""}" onclick="reviewLang='ta';window._rr()">தமிழ்</button>
       </div>
-      <div style="text-align:center">${avatarHTML(fresh,"lg")}
+      <div class="fade-in-d2" style="text-align:center">${avatarHTML(fresh,"lg")}
         <h2 style="margin-top:10px">${esc(fresh.name)}</h2>
         <p class="muted">${esc(fresh.work_type||"")} · ${esc(fresh.city||"")}</p>
         <p class="small" style="margin-top:12px;background:#f7faff;border:1px solid #e2ecfd;padding:12px;border-radius:14px">${esc(fresh.qr_message||settings().qr_message||"")}</p>
