@@ -179,6 +179,33 @@ input,select,textarea{border-radius:9px!important}
  .kpis{grid-template-columns:1fr 1fr}
  .bottomnav{padding:8px 4px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(11,61,145,.12)}
 }
+
+/* Reference design style */
+body{background:#f4f8ff}
+.sidebar{background:#fff;border-right:1px solid #e6eef9}
+.nav-item{border-radius:11px;color:#40506b;font-weight:600}
+.nav-item.on{background:linear-gradient(90deg,#1266f1,#0b55d9);color:#fff;box-shadow:0 8px 18px rgba(18,102,241,.28)}
+.card{border-radius:16px;border-color:#e8eff9;box-shadow:0 3px 14px rgba(15,55,120,.05)}
+.kpi{padding:18px}
+.kpi:before{display:none}
+.kpi .ico{background:#eaf2ff;color:#1266f1;border-radius:11px}
+.kpi.yellow .ico{background:#fff3d6}
+.kpi .num{font-size:29px;color:#10233f}
+.topbar h1{font-size:27px;color:#10233f}
+.btn-blue{background:linear-gradient(90deg,#1266f1,#0b55d9)}
+.badge{border-radius:999px}
+table th{color:#7a8aa5;font-size:12px;text-transform:none;letter-spacing:0}
+.provider-hero{background:linear-gradient(135deg,#0b55d9,#1266f1 60%,#3d8bff);color:#fff;border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 16px 34px rgba(11,85,217,.28)}
+.provider-hero .avatar{width:72px;height:72px;border:3px solid rgba(255,255,255,.85);font-size:26px}
+.provider-hero h2{color:#fff;font-size:24px}
+.avail{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px}
+.earn-card{background:linear-gradient(135deg,#0b55d9,#2f7df6);color:#fff}
+.earn-card .num,.earn-card .lbl{color:#fff}
+.earn-card .ico{background:rgba(255,255,255,.2)}
+@media(max-width:640px){
+ .bottomnav a.on{color:#1266f1}
+ .bottomnav a[href$="/qr"] .n-ico{background:linear-gradient(135deg,#1266f1,#0b55d9);color:#fff;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin:-22px auto 2px;box-shadow:0 10px 22px rgba(18,102,241,.4);font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -454,13 +481,14 @@ function monthChart(){
     if(m){m.jobs++;if(String(j.status).toLowerCase()==="completed")m.income+=Number(j.price||0)}});
   const max=Math.max(1,...months.map(m=>m.jobs));
   const W=640,H=210,pad=34,bw=(W-pad*2)/months.length;
-  const bars=months.map((m,i)=>{const h=(H-70)*(m.jobs/max);const x=pad+i*bw+bw*0.22,y=H-42-h;
-    return `<rect x="${x}" y="${y}" width="${bw*0.56}" height="${h}" rx="7" fill="${i===months.length-1?"#FFC400":"#1E6BFF"}"/>
-    <text x="${x+bw*0.28}" y="${y-7}" text-anchor="middle" font-size="12" font-weight="700" fill="#0B3D91">${m.jobs||""}</text>
-    <text x="${x+bw*0.28}" y="${H-18}" text-anchor="middle" font-size="12" fill="#6b7c99">${m.label}</text>`}).join("");
+  const bars=months.map((m,i)=>{const x=pad+i*bw+bw/2;
+    return `<text x="${x}" y="${H-18}" text-anchor="middle" font-size="12" fill="#6b7c99">${m.label}</text>`}).join("");
   const pts=months.map((m,i)=>`${pad+i*bw+bw/2},${H-42-(H-70)*(m.jobs/max)}`).join(" ");
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${bars}
-  <polyline points="${pts}" fill="none" stroke="#0B3D91" stroke-width="2.5" stroke-dasharray="1 0" opacity=".55"/></svg>
+  const area=`${pad+bw/2},${H-42} ${pts} ${pad+5*bw+bw/2},${H-42}`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+  <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1266f1" stop-opacity=".35"/><stop offset="1" stop-color="#1266f1" stop-opacity="0"/></linearGradient></defs>
+  <polygon points="${area}" fill="url(#gg)"/>${bars}
+  <polyline points="${pts}" fill="none" stroke="#1266f1" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
   <div class="muted">Jobs per month — last 6 months (yellow = this month). Income this month: <b>${rs(months[5].income)}</b></div>`;
 }
 function countdownHTML(job){
@@ -1118,11 +1146,16 @@ async function viewProviderDashboard(){
   const earnings=completed.reduce((a,j)=>a+Number(j.price||0),0);
   const g=graceInfo(p);
   const freeLeft=Math.max(0,Number(settings().free_jobs)-(p.completed_jobs||0));
-  $("#app").innerHTML=shell("dashboard","Hello, "+(p.name||"").split(" ")[0]+" 👋","Your HELPME LK provider dashboard",`
+  $("#app").innerHTML=shell("dashboard","Provider App","HELPME LK",`
+  <div class="provider-hero fade-in"><div class="row wrap">${avatarHTML(p,"lg")}
+    <div class="grow"><div style="opacity:.85;font-size:13px">Good ${new Date().getHours()<12?"morning":new Date().getHours()<17?"afternoon":"evening"},</div>
+    <h2>${esc(p.name)}</h2>
+    <div style="opacity:.92;font-size:13px;margin-top:3px">${p.confirmed?"✓ Verified Pro · ":""}${esc(p.work_type||"")} · ${esc(p.city||"")}</div></div>
+    <span class="avail">● ${p.is_active===false?"Unavailable":"Available"}</span></div></div>
   <div class="grid kpis" style="margin-bottom:16px">
     <div class="card kpi"><div class="ico">🧰</div><div class="num">${jobs.filter(j=>isToday(j.created_at)).length}</div><div class="lbl">Today Jobs</div></div>
     <div class="card kpi"><div class="ico">✅</div><div class="num">${p.completed_jobs||0}</div><div class="lbl">Completed Jobs</div></div>
-    <div class="card kpi"><div class="ico">💵</div><div class="num" style="font-size:22px">${rs(earnings)}</div><div class="lbl">Total Earnings</div></div>
+    <div class="card kpi earn-card"><div class="ico">💵</div><div class="num" style="font-size:22px">${rs(earnings)}</div><div class="lbl">Total Earnings</div></div>
     <div class="card kpi yellow"><div class="ico">💰</div><div class="num" style="font-size:22px">${rs(p.commission_due)}</div><div class="lbl">Commission Due · ${g.label}</div></div>
   </div>
   ${freeLeft?`<div class="setup-banner" style="background:#e9f9f1;border-color:#12b76a;color:#067647">🎁 You have <b>${freeLeft} free job(s)</b> left — no commission on those. After that, commission is ${settings().commission_percent}%.</div>`
