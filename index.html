@@ -334,6 +334,25 @@ body{background-image:radial-gradient(rgba(30,107,255,.10) 1px,transparent 1px);
 .auth-card{border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .sidebar .nav-item{border-radius:999px}
 .sidebar .nav-item.on{background:linear-gradient(120deg,#0b3d91,#1e6bff);color:#fff}
+
+/* Admin app-like mobile */
+@media(max-width:900px){
+ .bottomnav{overflow-x:auto;scrollbar-width:none}
+ .bottomnav::-webkit-scrollbar{display:none}
+ .bottomnav a{flex:1 0 auto;min-width:58px;font-size:10px}
+ .grid.kpis{grid-template-columns:1fr 1fr}
+ .topbar .btn{padding:9px 14px}
+}
+
+/* TikTok patterns pt2 */
+input,select,textarea{border-radius:14px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(30,107,255,.45);border-color:#1e6bff!important}
+.toast{border-radius:999px;box-shadow:0 14px 34px rgba(11,61,145,.28)}
+.progress{height:8px;border-radius:999px;background:#e3edfd}
+.progress i{border-radius:999px;background:linear-gradient(90deg,#0b3d91,#1e6bff,#ffc107)}
+.skeleton{border-radius:16px;background:linear-gradient(100deg,#e8f0fd 40%,#f7fbff 50%,#e8f0fd 60%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.empty{border:2px dashed rgba(30,107,255,.25);border-radius:20px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -999,7 +1018,7 @@ async function viewReviewPage(token){
   clearInterval(refreshTimer);reviewRating=0;
   $("#app").innerHTML=`<div class="auth-wrap"><div class="auth-card" style="text-align:center">
     <img class="brand-logo fade-in" src="${LOGO}" alt="HELP ME LK">
-    <p class="muted" style="margin-top:22px">Loading…</p></div></div>`;
+    <div class="skeleton" style="height:18px;margin:22px 30px 10px"></div><div class="skeleton" style="height:18px;margin:0 50px"></div></div></div>`;
   if(!sb){$("#app").innerHTML=authShell(`<h1 style="text-align:center">⚠️</h1><p class="muted" style="text-align:center">System is being set up. Please try again soon.</p>`);return}
   await loadAll();
   const p=DB.providers.find(x=>String(x.qr_token)===String(token));
