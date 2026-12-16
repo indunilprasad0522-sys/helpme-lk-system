@@ -455,6 +455,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(30,107,255,.45);b
 .avatar.lg{animation:floaty 3.5s ease-in-out infinite}
 body{background-image:radial-gradient(rgba(30,107,255,.10) 1px,transparent 1px),linear-gradient(180deg,#eaf3ff,#f7fbff)}
 @media(max-width:900px){body{background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(180deg,#071a3d,#04122e)}}
+
+/* Admin premium */
+.sidebar{background:linear-gradient(180deg,#ffffff,#eaf3ff);box-shadow:8px 0 30px rgba(16,35,63,.08)}
+.side-link.on{background:linear-gradient(120deg,#1e6bff,#00b4ff)!important;box-shadow:0 12px 24px rgba(30,107,255,.35)}
+.topbar{background:linear-gradient(120deg,#0b3d91,#1e6bff 55%,#00b4ff);color:#fff;border-radius:22px;padding:20px 24px;margin-bottom:18px;box-shadow:0 18px 36px rgba(11,61,145,.28)}
+.topbar h1{color:#fff}.topbar .sub{color:#d6e8ff}.app-brand{color:#ffc107}
+table th{background:#eef5ff;color:#0b3d91;padding:14px}
+table td{padding:16px 14px}
+tbody tr{transition:background .2s,transform .2s}
+tbody tr:hover{background:#f2f8ff}
+.tab{font-weight:800;border-radius:999px;padding:10px 18px}
+.tab.on{background:linear-gradient(120deg,#1e6bff,#00b4ff);color:#fff;box-shadow:0 10px 20px rgba(30,107,255,.3)}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -1398,6 +1410,13 @@ function providerInsightsHTML(jobs,p,earnings){
       <div class="progress"><i style="width:${Number(p.commission_due)?100:0}%;background:linear-gradient(90deg,#ff9800,#f44336)"></i></div>
       <div class="muted small" style="margin-top:8px">${Number(p.commission_due)?"Pay within "+settings().grace_period_days+" days":"✅ Nothing to pay"}</div></div>
   </div>`}
+
+
+async function toggleQR(id){const p=providerById(id);if(!p)return;
+  const next=p.qr_status==="ACTIVE"?"INACTIVE":"ACTIVE";
+  const {error}=await sb.from("providers").update({qr_status:next}).eq("id",id);
+  if(error)return toast(error.message,"err-t");
+  toast("QR "+next+" ✓","ok-t");route()}
 
 /* ================= ROUTER ================= */
 async function route(){
