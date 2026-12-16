@@ -310,8 +310,8 @@ table th{color:#7a8aa5;font-size:12px;text-transform:none;letter-spacing:0}
 /* App fit - no scrolling */
 html,body{overflow-x:hidden}
 @media(max-width:900px){
- body{overflow:hidden}
- .main{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ body{overflow-x:hidden}
+ .main{min-height:100dvh;display:flex;flex-direction:column}
  .topbar{flex:none}
  .provider-hero{flex:none}
  .setup-banner{flex:none}
@@ -1002,6 +1002,7 @@ async function viewProviderDashboard(){
   </div>
   ${freeLeft?`<div class="setup-banner" style="background:#e9f9f1;border-color:#12b76a;color:#067647;margin-top:16px">🎁 You have <b>${freeLeft} free job(s)</b> left — no commission on those. After that, commission is ${settings().commission_percent}%.</div>`
   :`<div class="setup-banner" style="margin-top:16px">💰 Commission is ${settings().commission_percent}% of each job price. Please pay within ${settings().grace_period_days} days.</div>`}
+  ${providerChartHTML(jobs,p,earnings)}
   `,true);
   autoRefresh(viewProviderDashboard);
 }
@@ -1302,6 +1303,25 @@ async function viewAddProvider(){if(!guard("admin"))return;await loadAll();clear
       photo_url:_photoData,email,password_hash:await sha256(pass),status:"active",is_active:true,confirmed:true}).select().single();
     if(r.error){$("#ap-btn").disabled=false;return err(r.error.message)}
     toast("Provider created ✓","ok-t");location.hash="#/providers/"+r.data.id;route()};}
+
+
+function providerChartHTML(jobs,p,earnings){
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d});
+  const vals=days.map(d=>jobs.filter(j=>String(j.status).toLowerCase()==="completed"&&new Date(j.completed_at||j.created_at).toDateString()===d.toDateString()).reduce((a,j)=>a+Number(j.price||0),0));
+  const max=Math.max(...vals,1);
+  const prev=jobs.filter(j=>{const t=new Date(j.completed_at||j.created_at);return String(j.status).toLowerCase()==="completed"&&Date.now()-t>7*864e5&&Date.now()-t<=14*864e5}).reduce((a,j)=>a+Number(j.price||0),0);
+  const cur=vals.reduce((a,b)=>a+b,0);
+  const growth=prev?Math.round((cur-prev)/prev*100):(cur?100:0);
+  return `<div class="card" style="margin-top:16px">
+    <div class="row"><h3 class="grow">📈 Your Earnings</h3><span class="badge ${growth>=0?"b-green":"b-red"}">${growth>=0?"↑":"↓"} ${Math.abs(growth)}%</span></div>
+    <div style="font-size:30px;font-weight:800;margin:8px 0 2px">${rs(earnings)}</div>
+    <div class="muted small">Total Earnings · Rating ${Number(p.rating||0).toFixed(1)} ★ · ${p.completed_jobs||0} Jobs Done</div>
+    <div style="display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:18px">
+    ${vals.map((v,i)=>`<div style="flex:1;text-align:center">
+      <div class="small" style="font-weight:700">${v?Math.round(v/100)/10+"k":""}</div>
+      <div style="height:${Math.max(6,v/max*82)}px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#00c2ff,#1e6bff);margin:5px 0"></div>
+      <div class="muted" style="font-size:11px">${days[i].toLocaleDateString("en",{weekday:"narrow"})}</div></div>`).join("")}
+    </div></div>`}
 
 /* ================= ROUTER ================= */
 async function route(){
