@@ -1056,7 +1056,7 @@ async function viewProviderDashboard(){
   </div>
   ${freeLeft?`<div class="setup-banner" style="background:#e9f9f1;border-color:#12b76a;color:#067647;margin-top:16px">🎁 You have <b>${freeLeft} free job(s)</b> left — no commission on those. After that, commission is ${settings().commission_percent}%.</div>`
   :`<div class="setup-banner" style="margin-top:16px">💰 Commission is ${settings().commission_percent}% of each job price. Please pay within ${settings().grace_period_days} days.</div>`}
-  ${providerChartHTML(jobs,p,earnings)}${providerInsightsHTML(jobs,p,earnings)}
+  ${newJobBanner(jobs)}${providerChartHTML(jobs,p,earnings)}${providerInsightsHTML(jobs,p,earnings)}
   `,true);
   autoRefresh(viewProviderDashboard);
 }
@@ -1417,6 +1417,22 @@ async function toggleQR(id){const p=providerById(id);if(!p)return;
   const {error}=await sb.from("providers").update({qr_status:next}).eq("id",id);
   if(error)return toast(error.message,"err-t");
   toast("QR "+next+" ✓","ok-t");route()}
+
+
+function newJobBanner(jobs){
+  const seen=JSON.parse(localStorage.getItem("seen_jobs")||"[]");
+  const fresh=jobs.filter(j=>String(j.status).toLowerCase()==="in_progress"&&!seen.includes(j.id));
+  if(!fresh.length)return "";
+  const j=fresh[0];
+  return `<div style="background:linear-gradient(120deg,#12b76a,#00c853);color:#fff;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 16px 32px rgba(18,183,106,.35);animation:fadeUp .5s ease both">
+    <div style="font-size:22px;font-weight:900">🔔 NEW JOB!</div>
+    <div style="margin:6px 0">${esc(j.job_code||"")} - ${esc(j.work_description||j.title||"")}</div>
+    <div>${esc(j.city||"")} - ${rs(j.price)}</div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <a class="btn btn-blue" href="#/provider/jobs" onclick="markSeen('${j.id}')">VIEW JOB</a>
+      <a class="btn btn-yellow" href="tel:${esc(j.customer_phone||"")}">📞 CALL CUSTOMER</a>
+    </div></div>`}
+function markSeen(id){const seen=JSON.parse(localStorage.getItem("seen_jobs")||"[]");if(!seen.includes(id))seen.push(id);localStorage.setItem("seen_jobs",JSON.stringify(seen))}
 
 /* ================= ROUTER ================= */
 async function route(){
