@@ -150,7 +150,7 @@ const CONFIG = {
   SUPABASE_URL: "https://tlznxzipsclveryurvzv.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_mlryUBlHaa6yK-E3_hDoqQ_BhmbhssO"
 };
-const sb = (window.supabase && CONFIG.SUPABASE_ANON_KEY !== "sb_publishable_mlryUBlHaa6yK-E3_hDoqQ_BhmbhssO")
+const sb = (window.supabase && CONFIG.SUPABASE_ANON_KEY.length > 20)
   ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY) : null;
 </script>
 <script>
@@ -439,7 +439,8 @@ async function viewDashboard(){
       <div class="card kpi"><div class="ico">💵</div><div class="num" style="font-size:23px">${rs(income)}</div><div class="lbl">Total Income (completed jobs)</div></div>
       <div class="card kpi yellow"><div class="ico">💰</div><div class="num" style="font-size:23px">${rs(due)}</div><div class="lbl">Commission Receivable</div></div>
       <div class="card kpi"><div class="ico">⭐</div><div class="num">${DB.reviews.length}</div><div class="lbl">Total Reviews</div></div>
-      <div class="card kpi"><div class="ico">🎁</div><div class="num">${settings().free_jobs} free</div><div class="lbl">Then ${settings().commission_percent}% commission</div></div>
+      <div class="card kpi"><div class="ico">✅</div><div class="num" style="font-size:24px">${rs(paidTotal)}</div><div class="lbl">Commission Paid</div></div>
+    <div class="card kpi"><div class="ico">🎁</div><div class="num">${settings().free_jobs} free</div><div class="lbl">Then ${settings().commission_percent}% commission</div></div>
     </div>
     ${live.length?`<div class="alert-red" style="background:#fffaeb;border-color:#fedf89;color:#93370d">⏳ ${live.length} job(s) inside the 30-minute complaint window: ${live.map(j=>esc(j.job_code||"")+" "+countdownHTML(j)).join(" · ")}</div>`:""}
     <div class="grid two" style="margin-bottom:16px">
@@ -717,7 +718,7 @@ async function viewAddProvider(){
         <div id="np-new-cat" style="display:none;margin-top:9px"><div class="row">
           <input id="np-cat-name" class="grow" placeholder="New category name">
           <button class="btn btn-blue btn-sm" type="button" id="np-cat-save">Save</button></div></div></div>
-      <div class="field"><label>Price (Rs.)</label><input id="np-price" type="number" min="0" placeholder="2500"></div>
+      
       <div class="field"><label>District</label><select id="np-district">${districtOptions()}</select></div>
       <div class="field"><label>City</label><select id="np-city">${cityOptions("")}</select></div>
     </div>
@@ -756,7 +757,7 @@ async function viewAddProvider(){
     if(!name||phone.replace(/\D/g,"").length<9){$("#np-err").innerHTML=`<div class="err">Name and a valid phone number are required.</div>`;return}
     if(DB.providers.some(p=>p.phone===phone)){$("#np-err").innerHTML=`<div class="err">This Phone Already Exists</div>`;return}
     newProv={name,phone,work_type:$("#np-cat").value,categories:[$("#np-cat").value],
-      district:$("#np-district").value,city:$("#np-city").value,price:Number($("#np-price").value||0),
+      district:$("#np-district").value,city:$("#np-city").value,price:0,
       service_areas:[...selectedAreas]};
     viewAddProviderStep2();
   };
@@ -862,8 +863,23 @@ async function viewCustomer(id){
   <p>${(phones&&phones.length?phones:[{phone:c.primary_phone}]).map(p=>`<span class="chip">${p.phone===c.primary_phone?"★ ":""}${esc(p.phone)}</span>`).join("")}</p>
   <div class="row" style="margin-top:8px"><input id="c-new-phone" class="grow" placeholder="Add another phone number">
   <button class="btn btn-ghost btn-sm" id="c-add-phone">＋ Add</button></div>
+  <h3 style="margin:18px 0 8px">🔀 Merge Duplicate Profile</h3>
+  <div class="row"><select id="c-merge" class="grow"><option value="">Select duplicate customer to merge into this one…</option>${DB.customers.filter(x=>String(x.id)!==String(id)).map(x=>`<option value="${x.id}">${esc(x.full_name)} · ${esc(x.primary_phone)}</option>`).join("")}</select>
+  <button class="btn btn-yellow btn-sm" id="c-merge-btn">Merge</button></div>
   <h3 style="margin:18px 0 8px">🧾 Job History</h3>${jobsTable(jobs)}
   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>`);
+  $("#c-merge-btn").onclick=async()=>{
+    const otherId=$("#c-merge").value;if(!otherId)return toast("Select a duplicate profile","err-t");
+    const other=DB.customers.find(x=>String(x.id)===String(otherId));
+    if(!confirm("Merge "+(other?other.full_name:"")+" into "+c.full_name+"? Jobs and phones move here, duplicate is deleted."))return;
+    await sb.from("jobs").update({customer_id:id}).eq("customer_id",otherId);
+    await sb.from("customer_phones").update({customer_id:id}).eq("customer_id",otherId);
+    if(other&&other.primary_phone)await sb.from("customer_phones").insert({customer_id:id,phone:other.primary_phone});
+    await sb.from("customers").update({total_jobs:Number(c.total_jobs||0)+Number(other?other.total_jobs||0:0)}).eq("id",id);
+    const r=await sb.from("customers").delete().eq("id",otherId);
+    if(r.error)return toast(r.error.message,"err-t");
+    toast("Customers merged ✓","ok-t");closeModal();route();
+  };
   $("#c-add-phone").onclick=async()=>{
     const phone=$("#c-new-phone").value.trim();if(phone.replace(/\D/g,"").length<9)return toast("Enter a valid phone","err-t");
     const r=await sb.from("customer_phones").insert({customer_id:id,phone});
@@ -874,12 +890,13 @@ async function viewCustomer(id){
 /* ================= COMMISSION ================= */
 async function viewCommission(){
   if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
-  const total=DB.providers.reduce((a,p)=>a+Number(p.commission_due||0),0);
+  const total=DB.providers.reduce((a,p)=>a+Number(p.commission_due||0),0);const paidTotal=DB.providers.reduce((a,p)=>a+Number(p.commission_paid_total||0),0);
   const rows=DB.providers.filter(p=>Number(p.commission_due)>0||Number(p.completed_jobs)>0);
   $("#app").innerHTML=shell("commission","Commission",
     `First ${settings().free_jobs} jobs FREE, then ${settings().commission_percent}% of job price`,`
   <div class="grid kpis" style="margin-bottom:16px">
     <div class="card kpi yellow"><div class="ico">💰</div><div class="num" style="font-size:24px">${rs(total)}</div><div class="lbl">Total Commission Receivable</div></div>
+    <div class="card kpi"><div class="ico">✅</div><div class="num" style="font-size:24px">${rs(paidTotal)}</div><div class="lbl">Commission Paid</div></div>
     <div class="card kpi"><div class="ico">🎁</div><div class="num">${settings().free_jobs} jobs</div><div class="lbl">Free jobs per provider</div></div>
     <div class="card kpi"><div class="ico">📊</div><div class="num">${settings().commission_percent}%</div><div class="lbl">Commission after free jobs</div></div>
     <div class="card kpi"><div class="ico">🗓️</div><div class="num">${settings().grace_period_days} days</div><div class="lbl">Grace period to pay</div></div>
@@ -894,7 +911,7 @@ async function viewCommission(){
 }
 function markPaid(id){const p=providerById(id);
   confirmModal("Mark commission as paid?",`Provider: <b>${esc(p.name)}</b><br>Amount: <b>${rs(p.commission_due)}</b>`,
-  async()=>{const r=await sb.from("providers").update({commission_due:0,grace_period_start:null}).eq("id",id);
+  async()=>{const r=await sb.from("providers").update({commission_due:0,commission_paid_total:Number(p.commission_paid_total||0)+Number(p.commission_due||0),grace_period_start:null}).eq("id",id);
     if(r.error)return toast(r.error.message,"err-t");toast("Commission marked paid ✓","ok-t");route()})}
 
 /* ================= REVIEWS ================= */
@@ -1071,6 +1088,7 @@ async function viewProviderCommission(){
   <div class="grid kpis" style="margin-bottom:16px">
     <div class="card kpi yellow"><div class="ico">💰</div><div class="num" style="font-size:24px">${rs(p.commission_due)}</div><div class="lbl">Total Due · ${g.label}</div></div>
     <div class="card kpi"><div class="ico">✅</div><div class="num">${p.completed_jobs||0}</div><div class="lbl">Completed Jobs</div></div>
+    <div class="card kpi"><div class="ico">✅</div><div class="num" style="font-size:24px">${rs(paidTotal)}</div><div class="lbl">Commission Paid</div></div>
     <div class="card kpi"><div class="ico">🎁</div><div class="num">${Math.max(0,Number(settings().free_jobs)-(p.completed_jobs||0))}</div><div class="lbl">Free Jobs Left</div></div>
   </div>
   <div class="card"><h3 style="margin-bottom:8px">Completed Jobs & Commission</h3>
