@@ -1099,6 +1099,125 @@ async function viewReviewPage(token){
   window._rr=render;render();
 }
 
+
+/* ===== RESTORED HELPERS & PAGES ===== */
+async function myProvider(){const s=guard("provider");if(!s)return null;await loadAll();
+  const p=providerById(s.id);if(!p){session.clear();location.hash="#/provider/login";return null}return p}
+function jobBadge(st){st=String(st||"").toLowerCase();
+  const m={new:["PENDING","b-pending"],in_progress:["ACTIVE","b-active"],completed:["COMPLETED","b-green"],cancelled:["CANCELLED","b-red"]};
+  const x=m[st]||[st.toUpperCase(),"b-pending"];return `<span class="badge ${x[1]}">${x[0]}</span>`}
+function providerJobsTable(jobs){
+  if(!jobs.length)return '<div class="empty"><div class="big">🧾</div>No jobs yet.</div>';
+  return `<div class="table-wrap"><table><thead><tr><th>Code</th><th>Customer</th><th>Work</th><th>City</th><th>Price</th><th>Status</th></tr></thead><tbody>
+  ${jobs.map(j=>`<tr><td><b>${esc(j.job_code||"—")}</b><div class="muted">${fmtDate(j.created_at)}</div></td>
+  <td>${esc(j.customer_name||"")}<div class="muted">${esc(j.customer_phone||"")}</div></td>
+  <td>${esc(j.work_description||j.title||"")}</td><td>${esc(j.city||j.location||"")}</td>
+  <td>${rs(j.price)}</td><td>${jobBadge(j.status)}</td></tr>`).join("")}</tbody></table></div>`}
+function qrSectionHTML(p,admin){
+  const img=p.qr_image_url||qrImgURL(p.qr_token,320);
+  const active=String(p.qr_status||"").toUpperCase()==="ACTIVE";
+  return `<div class="qr-card"><div class="row" style="justify-content:center;position:relative;z-index:1">${avatarHTML(p)}
+    <div style="text-align:left"><b>${esc(p.name)}</b><div class="small" style="opacity:.9">${esc(p.work_type||"")} · ${esc(p.city||"")}</div></div></div>
+    <div style="background:#fff;border-radius:18px;padding:14px;width:fit-content;margin:16px auto 10px;position:relative;z-index:1">
+    <img src="${esc(img)}" alt="QR" style="width:210px;height:210px;display:block"></div>
+    <span class="badge ${active?"b-green":"b-locked"}" style="position:relative;z-index:1">QR ${active?"ACTIVE":"INACTIVE"}</span>
+    <div class="small" style="margin-top:9px;opacity:.92;position:relative;z-index:1">Scan to complete job & leave a review</div></div>
+  ${admin?`<div class="field" style="margin-top:14px"><label>QR Scan Message</label>
+    <textarea id="qr-msg" rows="2">${esc(p.qr_message||settings().qr_message||"")}</textarea></div>
+    <div class="row wrap"><button class="btn btn-blue btn-sm" onclick="saveQrMsg('${p.id}')">Save Message</button>
+    <button class="btn btn-ghost btn-sm" onclick="regenQr('${p.id}')">Regenerate QR</button>
+    <a class="btn btn-yellow btn-sm" href="${esc(img)}" download="helpme-qr.png" target="_blank">⬇ Download QR</a></div>`
+  :`<div class="row" style="justify-content:center;margin-top:14px"><a class="btn btn-yellow" href="${esc(img)}" download="my-helpme-qr.png" target="_blank">⬇ Download My QR</a></div>`}`}
+async function saveQrMsg(id){const r=await sb.from("providers").update({qr_message:$("#qr-msg").value.trim()}).eq("id",id);
+  if(r.error)return toast(r.error.message,"err-t");toast("QR message saved ✓","ok-t")}
+function regenQr(id){confirmModal("Regenerate QR?","The old QR code will stop working.",async()=>{
+  const r=await sb.from("providers").update({qr_token:crypto.randomUUID(),qr_image_url:null}).eq("id",id);
+  if(r.error)return toast(r.error.message,"err-t");toast("New QR created ✓","ok-t");route()})}
+async function viewCustomers(){if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  $("#app").innerHTML=shell("customers","Customers","Customer database",`
+  <div class="card"><h3 style="margin-bottom:14px">👥 All Customers (${DB.customers.length})</h3>
+  ${DB.customers.length?`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Jobs</th><th>Last Job</th></tr></thead><tbody>
+  ${DB.customers.map(c=>`<tr><td><b>${esc(c.name||"")}</b></td><td>${esc(c.phone||"")}</td><td>${c.total_jobs||0}</td><td>${fmtDate(c.updated_at||c.created_at)}</td></tr>`).join("")}
+  </tbody></table></div>`:'<div class="empty"><div class="big">👥</div>No customers yet.</div>'}</div>`)}
+async function viewCommission(){if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  const due=DB.providers.reduce((a,p)=>a+Number(p.commission_due||0),0);
+  const paid=DB.providers.reduce((a,p)=>a+Number(p.commission_paid_total||0),0);
+  $("#app").innerHTML=shell("commission","Commission","Provider commission tracking",`
+  <div class="grid kpis" style="margin-bottom:16px">
+    <div class="card kpi yellow"><div class="ico">💰</div><div class="num" style="font-size:24px">${rs(due)}</div><div class="lbl">Total Receivable</div></div>
+    <div class="card kpi"><div class="ico">✅</div><div class="num" style="font-size:24px">${rs(paid)}</div><div class="lbl">Total Paid</div></div>
+  </div>
+  <div class="card"><h3 style="margin-bottom:14px">Providers</h3>
+  <div class="table-wrap"><table><thead><tr><th>Provider</th><th>Jobs</th><th>Due</th><th>Grace</th><th></th></tr></thead><tbody>
+  ${DB.providers.map(p=>{const g=graceInfo(p);return `<tr><td><b>${esc(p.name)}</b></td><td>${p.completed_jobs||0}</td>
+    <td><b>${rs(p.commission_due)}</b></td><td><span class="badge ${g.cls}">${g.label}</span></td>
+    <td>${Number(p.commission_due)?`<button class="btn btn-green btn-sm" onclick="markPaid('${p.id}')">Mark Paid</button>`:""}</td></tr>`}).join("")}
+  </tbody></table></div></div>`)}
+function markPaid(id){const p=providerById(id);
+  confirmModal("Mark commission paid?",`Mark <b>${rs(p.commission_due)}</b> from ${esc(p.name)} as paid?`,async()=>{
+  const r=await sb.from("providers").update({commission_due:0,grace_period_start:null,
+    commission_paid_total:Number(p.commission_paid_total||0)+Number(p.commission_due||0)}).eq("id",id);
+  if(r.error)return toast(r.error.message,"err-t");toast("Commission marked paid ✓","ok-t");route()})}
+async function viewReviews(){if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  const avg=DB.reviews.length?(DB.reviews.reduce((a,r)=>a+Number(r.rating||0),0)/DB.reviews.length).toFixed(1):"0.0";
+  $("#app").innerHTML=shell("reviews","Reviews","Customer reviews from QR codes",`
+  <div class="grid kpis" style="margin-bottom:16px">
+    <div class="card kpi"><div class="ico">⭐</div><div class="num">${DB.reviews.length}</div><div class="lbl">Total Reviews</div></div>
+    <div class="card kpi"><div class="ico">🌟</div><div class="num">${avg}</div><div class="lbl">Average Rating</div></div>
+  </div>
+  ${DB.reviews.map(r=>`<div class="card review-card ${Number(r.rating)<3?"review-low":""}" style="margin-bottom:12px">
+    <div class="row wrap"><b class="grow">${esc(r.customer_name||"Customer")}</b>${starsHTML(r.rating)}
+    <span class="badge ${r.approved?"b-green":"b-pending"}">${r.approved?"Approved":"Pending"}</span></div>
+    <p class="muted" style="margin-top:6px">${esc(r.provider_name||"")} · ${fmtDate(r.created_at)}</p>
+    <p style="margin-top:8px">${esc(r.comment||"")}</p>
+    <button class="btn ${r.approved?"btn-ghost":"btn-green"} btn-sm" style="margin-top:10px" onclick="toggleReview('${r.id}',${r.approved?"false":"true"})">${r.approved?"Revoke":"Approve"}</button>
+  </div>`).join("")||'<div class="card empty"><div class="big">⭐</div>No reviews yet.</div>'}`)}
+async function toggleReview(id,val){const r=await sb.from("reviews").update({approved:val}).eq("id",id);
+  if(r.error)return toast(r.error.message,"err-t");toast(val?"Review approved ✓":"Review revoked","ok-t");route()}
+async function viewSettings(){if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  const st=settings();
+  $("#app").innerHTML=shell("settings","Settings","System settings",`
+  <div class="card" style="max-width:640px"><h3 style="margin-bottom:16px">⚙️ Commission & QR</h3>
+    <div class="field"><label>Free Jobs</label><input id="st-free" type="number" value="${st.free_jobs??5}"></div>
+    <div class="field"><label>Commission %</label><input id="st-pct" type="number" value="${st.commission_percent??10}"></div>
+    <div class="field"><label>Grace Period Days</label><input id="st-grace" type="number" value="${st.grace_period_days??3}"></div>
+    <div class="field"><label>Default QR Message</label><textarea id="st-qr" rows="2">${esc(st.qr_message||"")}</textarea></div>
+    <button class="btn btn-blue" id="st-save">Save Settings</button></div>`);
+  $("#st-save").onclick=async()=>{const r=await sb.from("system_settings").update({
+    free_jobs:Number($("#st-free").value),commission_percent:Number($("#st-pct").value),
+    grace_period_days:Number($("#st-grace").value),qr_message:$("#st-qr").value.trim()}).eq("id",1);
+    if(r.error)return toast(r.error.message,"err-t");toast("Settings saved ✓","ok-t");route()}}
+
+
+async function viewAddProvider(){if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  const cats=DB.services.map(x=>x.name);
+  $("#app").innerHTML=shell("providers","Add Provider","Create a provider account",`
+  <div class="card" style="max-width:640px"><h3 style="margin-bottom:16px">➕ New Provider</h3>
+    <div class="field"><label>Full Name</label><input id="ap-name"></div>
+    <div class="field"><label>Phone / WhatsApp</label><input id="ap-phone"></div>
+    <div class="field"><label>Category</label><select id="ap-cat">${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>
+    <div class="field"><label>District</label><input id="ap-district"></div>
+    <div class="field"><label>City</label><input id="ap-city"></div>
+    <div class="field"><label>Service Areas (comma separated, max 5)</label><input id="ap-areas"></div>
+    <div class="field">${photoUploadHTML("","")}</div>
+    <div class="field"><label>Login Email</label><input id="ap-email" type="email"></div>
+    <div class="field"><label>Login Password</label><input id="ap-pass" type="text"></div>
+    <div id="ap-err"></div>
+    <button class="btn btn-blue btn-block" id="ap-btn" style="padding:14px">CREATE PROVIDER</button></div>`);
+  bindPhotoUpload("");
+  $("#ap-btn").onclick=async()=>{
+    const err=m=>{$("#ap-err").innerHTML=`<div class="err">${esc(m)}</div>`};
+    const name=$("#ap-name").value.trim(),email=$("#ap-email").value.trim().toLowerCase(),pass=$("#ap-pass").value;
+    if(!name||!email||!pass)return err("Name, email and password are required.");
+    if(DB.providers.some(x=>String(x.email||"").toLowerCase()===email))return err("This email is already used.");
+    $("#ap-btn").disabled=true;
+    const r=await sb.from("providers").insert({name,full_name:name,phone:$("#ap-phone").value.trim(),
+      work_type:$("#ap-cat").value,district:$("#ap-district").value.trim(),city:$("#ap-city").value.trim(),
+      service_areas:$("#ap-areas").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,5),
+      photo_url:_photoData,email,password_hash:await sha256(pass),status:"active",is_active:true,confirmed:true}).select().single();
+    if(r.error){$("#ap-btn").disabled=false;return err(r.error.message)}
+    toast("Provider created ✓","ok-t");location.hash="#/providers/"+r.data.id;route()};}
+
 /* ================= ROUTER ================= */
 async function route(){
   const hash=location.hash.replace(/^#/,"")||"/login";
