@@ -430,7 +430,7 @@ async function viewDashboard(){
     const completed=DB.jobs.filter(j=>String(j.status).toLowerCase()==="completed");
     const pending=DB.jobs.filter(j=>String(j.status).toLowerCase()==="new");
     const income=completed.reduce((a,j)=>a+Number(j.price||0),0);
-    const due=DB.providers.reduce((a,p)=>a+Number(p.commission_due||0),0);
+    const due=DB.providers.reduce((a,p)=>a+Number(p.commission_due||0),0);const paidTotal=DB.providers.reduce((a,p)=>a+Number(p.commission_paid_total||0),0);
     const catCount={};DB.providers.forEach(p=>{const c=p.work_type||(Array.isArray(p.categories)?p.categories[0]:p.categories)||"Other";catCount[c]=(catCount[c]||0)+1});
     const catMax=Math.max(1,...Object.values(catCount));
     const distCount={};DB.jobs.forEach(j=>{if(j.district)distCount[j.district]=(distCount[j.district]||0)+1});
@@ -1228,7 +1228,7 @@ async function route(){
       return viewProviderDashboard();
     }
     if(parts[0]==="login"||!parts.length)return viewAdminLogin();
-    if(parts[0]==="dashboard")return viewDashboard();
+    if(parts[0]==="dashboard")return await viewDashboard();
     if(parts[0]==="jobs"&&parts[1]==="new")return viewNewJob();
     if(parts[0]==="jobs")return viewJobs();
     if(parts[0]==="providers"&&parts[1]==="new")return viewAddProvider();
