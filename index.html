@@ -845,7 +845,7 @@ $("#confirm-yes").onclick=async()=>{closeModal();await onYes()}}
 /* ================= DB ================= */
 let DB={providers:[],jobs:[],customers:[],reviews:[],services:[],settings:null,admins:[]};
 async function q(table,build){if(!sb)return{data:[],error:{message:"Supabase not connected"}};
-  let query=sb.from(table).select("*");if(build)query=build(query);return await query}
+  let query=sb.from(table).select("*");if(build)query=build(query);return await Promise.race([query,new Promise(r=>setTimeout(()=>r({data:[],error:{message:"timeout"}}),6000))])}
 async function loadAll(){
   if(!sb)return;
   const [p,j,c,r,s,st,a]=await Promise.all([
