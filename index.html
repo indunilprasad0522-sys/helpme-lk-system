@@ -749,6 +749,12 @@ body:has(.admin-layout){background:#eef4fb;padding:14px}
 .admin-layout .btn-blue{background:#0b4fd8;color:#fff}
 .admin-layout .pill{border-radius:999px;padding:4px 11px;font-weight:700;font-size:12px;background:#e8f0fe;color:#1455d9}
 @media(max-width:900px){body:has(.admin-layout){padding:0}.admin-layout .sidebar{display:none}.admin-layout .main{padding:14px 12px 110px}}
+
+#intro .intro-tile{width:92px;height:92px;border-radius:26px;background:linear-gradient(145deg,#1e6bff,#0b3d91);color:#fff;display:grid;place-items:center;font:900 52px Poppins,sans-serif;box-shadow:0 24px 50px rgba(11,61,145,.35);animation:introTile2 2.6s ease both}
+#intro .intro-name{font:900 clamp(34px,8vw,58px) Poppins,sans-serif;color:#0b1f4d;letter-spacing:.5px;margin-top:22px;animation:fadeUp .7s .55s ease both}
+#intro .intro-name span{color:#ff7a00}
+#intro .intro-tag{color:#b8860b;font-weight:800;letter-spacing:2px;margin-top:8px;animation:fadeUp .7s .8s ease both}
+@keyframes introTile2{0%{transform:scale(.6);opacity:0}25%{transform:scale(1.08);opacity:1}45%{transform:scale(1)}80%{transform:translateY(-8px);opacity:1}100%{transform:translateY(-24px);opacity:0}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -1278,6 +1284,33 @@ async function saveQrMsg(id){const r=await sb.from("providers").update({qr_messa
 function regenQr(id){confirmModal("Regenerate QR?","The old QR code will stop working.",async()=>{
   const r=await sb.from("providers").update({qr_token:crypto.randomUUID(),qr_image_url:null}).eq("id",id);
   if(r.error)return toast(r.error.message,"err-t");toast("New QR created ✓","ok-t");route()})}
+function showIntro(){
+  const old=document.getElementById("intro");if(old)old.remove();
+  const d=document.createElement("div");d.id="intro";
+  d.innerHTML=`<div class="intro-tile">H</div><div class="intro-name">HELP ME <span>LK</span></div><div class="intro-tag">Find • Connect • Get Help</div>`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),2600);
+}
+async function toggleQR(id){const p=providerById(id);if(!p)return;
+  const next=String(p.qr_status||"").toUpperCase()==="ACTIVE"?"INACTIVE":"ACTIVE";
+  const {error}=await sb.from("providers").update({qr_status:next}).eq("id",id);
+  if(error)return toast(error.message,"err-t");
+  toast("QR "+next+" ✓","ok-t");route()}
+function markSeen(id){const seen=JSON.parse(localStorage.getItem("seen_jobs")||"[]");if(!seen.includes(id))seen.push(id);localStorage.setItem("seen_jobs",JSON.stringify(seen))}
+function newJobBanner(jobs){
+  const seen=JSON.parse(localStorage.getItem("seen_jobs")||"[]");
+  const fresh=jobs.filter(j=>String(j.status).toLowerCase()==="in_progress"&&!seen.includes(j.id));
+  if(!fresh.length)return "";
+  const j=fresh[0];
+  return `<div style="background:linear-gradient(120deg,#12b76a,#00c853);color:#fff;border-radius:20px;padding:18px;margin-bottom:16px">
+    <div style="font-size:22px;font-weight:900">🔔 NEW JOB!</div>
+    <div style="margin:6px 0">${esc(j.job_code||"")} - ${esc(j.work_description||j.title||"")}</div>
+    <div>${esc(j.city||"")} - ${rs(j.price)}</div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <a class="btn btn-blue" href="#/provider/jobs" onclick="markSeen('${j.id}')">VIEW JOB</a>
+      <a class="btn btn-yellow" href="tel:${esc(j.customer_phone||"")}">📞 CALL CUSTOMER</a>
+    </div></div>`;
+}
+
 function pageHead(eyebrow,title,sub,action=""){return `<div class="pagehead"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p>${sub}</p></div>${action}</div>`}
 function statusPill(s){const v=String(s||"");const c=["Completed","Paid","Verified","QR Active","Approved"].includes(v)?"s-green":v==="Pending"?"s-amber":["Overdue","Low rating"].includes(v)?"s-red":["Active","Due"].includes(v)?"s-blue":"s-grey";return `<span class="status ${c}">${esc(v)}</span>`}
 function jobStatusLabel(j){const s=String(j.status||"").toLowerCase();return s==="completed"?"Completed":s==="new"?"Pending":s==="cancelled"?"Cancelled":"Active"}
