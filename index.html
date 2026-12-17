@@ -353,6 +353,139 @@ nav.dock.dock6{grid-template-columns:repeat(6,minmax(0,1fr))}nav.dock.dock6 butt
  .pv-admin .jobrow{border:0;border-left:5px solid #c9d8ff;border-bottom:1px solid #e8eef9;border-radius:0;box-shadow:none;padding:14px 16px}
  .pv-admin .jobrow:hover{transform:none;background:#f8fbff;box-shadow:inset 0 0 0 999px rgba(31,107,255,.03)}
 }
+
+/* ===== ADMIN REDESIGN 2026-12-17: clean minimal white SaaS (Dashboard / Jobs / New Job) =====
+   Completely different direction: white surfaces, large type, hairline borders,
+   soft neutral shadows, flat solid colour only — no heavy gradients/glows. */
+.pv-admin{background:#f7f8fa;color:#111827}
+.pv-admin .atop{background:rgba(247,248,250,.9);border-bottom:1px solid #eceef2;padding:20px 24px}
+.pv-admin .atop h1{font-size:30px;font-weight:800;letter-spacing:-.03em;color:#111827}
+.pv-admin .atop h1 small{font-size:13px;font-weight:500;color:#6b7280;letter-spacing:0;margin-top:2px}
+.pv-admin .abody{gap:24px;padding-top:24px}
+.pv-admin .card{background:#fff;border:1px solid #e8eaef;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.10)}
+.pv-admin h2{font-size:22px;font-weight:750;letter-spacing:-.02em;color:#111827}
+.pv-admin small{color:#6b7280}
+.pv-admin .side{background:#fff;border-right:1px solid #eceef2}
+.pv-admin .logobox{background:#fff;border:1px solid #eceef2;border-radius:16px;box-shadow:none}
+.pv-admin .logobox .brand{filter:none}
+.pv-admin .mi{color:#4b5563;border-radius:12px;font-weight:600}
+.pv-admin .mi:hover{background:#f3f4f6;color:#111827}
+.pv-admin .mi.on{background:#111827;color:#fff}
+.pv-admin .av{background:#111827;color:#fff}
+.pv-admin .chip{background:#f3f4f6;color:#374151}
+.pv-admin .chip.ok{background:#ecfdf5;color:#047857}
+.pv-admin .chip.y{background:#fffbeb;color:#92400e}
+.pv-admin .fchip{background:#fff;border:1px solid #e5e7eb;color:#4b5563;box-shadow:none;font-weight:600}
+.pv-admin .fchip:hover{border-color:#d1d5db;color:#111827}
+.pv-admin .fchip.on{background:#111827;border-color:#111827;color:#fff;box-shadow:none}
+.pv-admin .goldbtn,.pv-admin .newjobbtn{background:#2563eb;color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08);border-radius:12px;font-weight:700}
+.pv-admin .goldbtn:hover,.pv-admin .newjobbtn:hover{background:#1d4ed8}
+.pv-admin .sbtn{background:#fff;border:1px solid #e5e7eb;color:#111827;box-shadow:none;border-radius:10px}
+.pv-admin .sbtn.solid{background:#2563eb;border-color:#2563eb;color:#fff}
+.pv-admin .field input,.pv-admin .form input,.pv-admin .form select{background:#fff;border:1px solid #d8dce3;border-radius:12px;color:#111827;box-shadow:none}
+.pv-admin .field input:focus,.pv-admin .form input:focus,.pv-admin .form select:focus{border-color:#2563eb;outline:3px solid rgba(37,99,235,.15)}
+.pv-admin .form label{color:#374151}
+.pv-admin .note{background:#f9fafb;border:1px solid #eceef2;color:#4b5563;border-radius:14px}
+/* commission hero -> plain white summary */
+.pv-admin .hero{background:#fff;color:#111827;border:1px solid #e8eaef;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.10)}
+.pv-admin .hero.admincomm{padding:24px;margin-bottom:0}
+.pv-admin .hero small{color:#6b7280}
+.pv-admin .hero .amount{font-size:44px;font-weight:800;letter-spacing:-.03em;color:#111827}
+.pv-admin .hero.admincomm .amount{font-size:44px}
+.pv-admin .hero .amt>b{font-size:20px;color:#111827}
+.pv-admin .hpill{background:#eff6ff;border:1px solid #dbeafe;color:#1d4ed8;border-radius:99px}
+.pv-admin .hero .track{background:#eef0f3;height:6px}
+.pv-admin .hero .track b{background:#2563eb;box-shadow:none}
+/* business growth */
+.growthcard{background:#fff;border:1px solid #e8eaef;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.10)}
+.growthcard:before,.growthcard:after{display:none}
+.growthcard h2{font-size:28px;font-weight:800;letter-spacing:-.03em;color:#111827}
+.growthcard small{color:#6b7280}
+.growthcard .kpi,.growthcard .kpi:nth-child(1){background:#f9fafb;border:1px solid #eceef2;border-radius:16px;padding:18px;color:#111827;box-shadow:none;text-align:left}
+.growthcard .kpi span,.growthcard .kpi:nth-child(1) span{color:#6b7280;font-size:12.5px;font-weight:600}
+.growthcard .kpi strong{font-size:32px;font-weight:800;letter-spacing:-.03em;color:#111827;margin-top:6px}
+.growthcard .fchip{background:#fff;border:1px solid #e5e7eb;color:#4b5563;box-shadow:none}
+.growthcard .fchip.on{background:#111827;border-color:#111827;color:#fff;box-shadow:none}
+.growthcard .growtharea{background:#fff;border:0;border-radius:0;padding:0}
+.growthcard .stack .row{background:transparent;border:0;border-bottom:1px solid #f0f1f4;border-radius:0;padding:12px 2px;color:#4b5563}
+.growthcard .stack .row b{color:#111827;font-size:16px}
+/* dashboard KPIs / chart / active / QR */
+.pv-admin .dashkpis{gap:16px}
+.pv-admin .dashkpis .kpi{background:#fff;border:1px solid #e8eaef;border-radius:20px;padding:22px!important;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.10);transition:border-color .2s,box-shadow .2s}
+.pv-admin .dashkpis .kpi:before,.pv-admin .dashkpis .kpi:after{display:none}
+.pv-admin .dashkpis .kpi:hover{transform:none;border-color:#d8dce3;box-shadow:0 2px 4px rgba(16,24,40,.05),0 16px 36px -16px rgba(16,24,40,.14)}
+.pv-admin .dashkpis .tile,.pv-admin .dashkpis .kpi:nth-child(2) .tile,.pv-admin .dashkpis .kpi:nth-child(3) .tile,.pv-admin .dashkpis .kpi:nth-child(4) .tile{width:44px;height:44px;border-radius:12px;background:#f3f4f6;color:#111827;box-shadow:none}
+.pv-admin .dashkpis .kpi strong{font-size:36px;font-weight:800;letter-spacing:-.03em;color:#111827;margin-top:16px}
+.pv-admin .dashkpis .kpi>span:last-child{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#6b7280}
+.pv-admin .dashchart{background:#fff;border:1px solid #e8eaef;border-radius:20px;padding:24px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.10)}
+.pv-admin .dashchart:before{display:none}
+.pv-admin .dashchart h3{font-size:20px;font-weight:750;color:#111827}
+.pv-admin .dashchart small{color:#6b7280}
+.pv-admin .charttotal{background:#f9fafb;border:1px solid #eceef2;color:#111827;border-radius:14px;box-shadow:none}
+.pv-admin .charttotal b{font-size:20px}.pv-admin .charttotal span{color:#6b7280;text-transform:none;letter-spacing:0;font-weight:600}
+.pv-admin .dashchart .bars{background:none;border-bottom:1px solid #e5e7eb;border-radius:0}
+.pv-admin .dashchart .bars b{background:#dbeafe;box-shadow:none;border-radius:8px 8px 0 0}
+.pv-admin .dashchart .bars b.hi{background:#2563eb;box-shadow:none}
+.pv-admin .dashactive h2,.pv-admin .dashqr h3{font-size:20px;font-weight:750;color:#111827}
+.pv-admin .dashactive .pick{background:#fff;border:1px solid #e8eaef;border-radius:16px;padding:16px!important;box-shadow:0 1px 2px rgba(16,24,40,.04);transition:border-color .2s}
+.pv-admin .dashactive .pick:before{display:none}
+.pv-admin .dashactive .pick:hover{transform:none;border-color:#d8dce3;box-shadow:0 8px 24px -12px rgba(16,24,40,.14)}
+.pv-admin .dashactive .tile{background:#f3f4f6;color:#111827;box-shadow:none}
+.pv-admin .pricepill{background:#f3f4f6;border:1px solid #eceef2;color:#111827;box-shadow:none;font-weight:700}
+.pv-admin .dashqr{background:#fff;border:1px solid #e8eaef;border-radius:20px;padding:24px;color:#111827;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.10)}
+.pv-admin .dashqr h3{color:#111827}.pv-admin .dashqr small{color:#6b7280}
+.pv-admin .dashqr .li{background:#f9fafb;border:1px solid #eceef2;border-radius:14px;color:#111827;backdrop-filter:none}
+.pv-admin .dashqr .li b{color:#111827}
+.pv-admin .dashqr .av{background:#e0e7ff;color:#1e3a8a;box-shadow:none}
+.pv-admin .dashqr .chip.ok{background:#ecfdf5;color:#047857;box-shadow:none}
+/* jobs */
+.pv-admin .jobstool{background:#fff;border:1px solid #e8eaef;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.10)}
+.pv-admin .jobstool h2{font-size:28px;font-weight:800;letter-spacing:-.03em}
+.pv-admin .jobrow{background:#fff;border:1px solid #e8eaef;border-left:1px solid #e8eaef;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04);transition:border-color .2s,background .2s}
+.pv-admin .jobrow.isactive,.pv-admin .jobrow.isdone{border-left:1px solid #e8eaef}
+.pv-admin .jobrow:hover{transform:none;border-color:#d8dce3;background:#fcfcfd;box-shadow:0 8px 24px -12px rgba(16,24,40,.12)}
+.pv-admin .jobid{font-weight:700;color:#111827}
+.pv-admin .tile.sm{background:#f3f4f6}
+.pv-admin .price{color:#111827;font-weight:700}
+.pv-admin .muted{color:#9ca3af}
+.pv-admin .statuspill{font-weight:700}
+.pv-admin .statuspill.assigned{background:#fffbeb;color:#92400e;box-shadow:none}
+.pv-admin .statuspill.completed{background:#ecfdf5;color:#047857;box-shadow:none}
+.pv-admin .viewbtn{background:#fff;border:1px solid #e5e7eb;color:#111827;box-shadow:none;border-radius:10px;font-weight:700}
+.pv-admin .viewbtn:hover{background:#111827;border-color:#111827;color:#fff}
+@media(min-width:900px){
+ .pv-admin .jobtbl{background:#fff;border:1px solid #e8eaef;border-radius:20px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.10)}
+ .pv-admin .jobtbl .th{background:#f9fafb;color:#6b7280;border-bottom:1px solid #eceef2}
+ .pv-admin .jobrow{border:0;border-bottom:1px solid #f0f1f4;border-radius:0;box-shadow:none}
+ .pv-admin .jobrow:hover{background:#f9fafb;box-shadow:none}
+}
+/* new job */
+.pv-admin .newjobhero{margin-bottom:0}
+.pv-admin .newjobhero h2{font-size:32px;font-weight:800;letter-spacing:-.03em;margin:14px 0 6px;color:#111827}
+.pv-admin .newjobhero small{font-size:14px;color:#6b7280}
+.pv-admin .njcard{background:#fff;border:1px solid #e8eaef;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -16px rgba(16,24,40,.10)}
+.pv-admin .stepnum{background:#111827;box-shadow:none;width:26px;height:26px;font-size:13px;font-weight:700}
+.pv-admin .assigncard{background:#fff;border:1px solid #e8eaef;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.pv-admin .assigncard.isfree{border-color:#e8eaef;background:#fff}
+.pv-admin .assigncard.isbusy{border-color:#eceef2;background:#f9fafb;opacity:.8}
+.pv-admin .availpill{font-weight:700}
+.pv-admin .availpill.free{background:#ecfdf5;color:#047857;box-shadow:none}
+.pv-admin .availpill.busy{background:#fffbeb;color:#92400e;box-shadow:none}
+.pv-admin .assignbtn{background:#16a34a;box-shadow:none;border-radius:12px;font-weight:700}
+.pv-admin .assignbtn:hover{background:#15803d}
+.pv-admin .assignbtn.disabled{background:#f3f4f6;color:#9ca3af;box-shadow:none;border:1px solid #eceef2}
+@media(max-width:899px){
+ .pv-admin .atop{padding:16px}
+ .pv-admin .atop h1{font-size:24px}
+ .pv-admin .abody{gap:16px;padding-top:16px}
+ .pv-admin .card,.pv-admin .hero,.growthcard,.pv-admin .dashchart,.pv-admin .dashqr{padding:18px;border-radius:18px}
+ .pv-admin .hero .amount,.pv-admin .hero.admincomm .amount{font-size:36px}
+ .growthcard h2,.pv-admin .jobstool h2{font-size:24px}
+ .pv-admin .newjobhero h2{font-size:26px}
+ .growthcard .kpi strong{font-size:26px}
+ .pv-admin .dashkpis .kpi strong{font-size:28px}
+}
+
 </style></head><body><div id="app"></div>
 <div id="intro" hidden><div id="flood"></div><div id="lock"><div id="tile">H</div><div id="word"><span class="logo">HELP ME <i>LK</i></span><p>Find. Connect. Get Help.</p></div></div><div class="iwel"><b>Welcome to HELP ME LK</b><span>Your Trusted Service Provider Connection Platform</span></div><svg class="iswoosh" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C90 46 200 36 400 4V16C250 40 110 50 0 36Z" fill="#ffab1f"/><path d="M0 34C110 50 240 42 400 14V44H0Z" fill="#fff"/></svg><button id="skip" class="g sm" data-a="skip">Skip intro</button></div>
 <script>
