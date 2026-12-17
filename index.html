@@ -1486,6 +1486,7 @@ function showIntro(){
 
 /* ================= ROUTER ================= */
 async function route(){
+  if(!window._introShown||sessionStorage.getItem("intro_path")!==location.hash){showIntro();window._introShown=true;sessionStorage.setItem("intro_path",location.hash)}
   const hash=location.hash.replace(/^#/,"")||"/login";
   const parts=hash.split("/").filter(Boolean);
   try{
