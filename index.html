@@ -785,6 +785,17 @@ body:has(.admin-layout){background:#eef4fb;padding:14px}
 .provider-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:#64748b;text-decoration:none;padding:4px 6px;border-radius:16px}
 .provider-nav a.on{color:#1455d9;background:#e8f0fe}
 .provider-nav a:nth-child(3) .n-ico{width:52px;height:52px;margin-top:-30px;border-radius:50%;background:linear-gradient(145deg,#1e6bff,#0b3d91);color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 12px 24px rgba(20,85,217,.4);border:4px solid #fff}
+
+#intro{background:#fff!important;overflow:hidden}
+#intro .intro-flood{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#1e6bff,#0b3d91 75%);clip-path:circle(0% at 50% 42%);animation:introFlood 2.6s ease both}
+#intro .intro-tile{position:relative;z-index:2;animation:introTileSeq 2.6s ease both}
+#intro .intro-name{position:relative;z-index:2;color:#fff!important;animation:introNameSeq 2.6s ease both}
+#intro .intro-name span{color:#ffc107!important}
+#intro .intro-tag{position:relative;z-index:2;color:#fde68a!important;animation:introNameSeq 2.6s .15s ease both}
+@keyframes introFlood{0%,28%{clip-path:circle(0% at 50% 42%)}55%,82%{clip-path:circle(85% at 50% 42%)}100%{clip-path:circle(85% at 50% 120%);opacity:0}}
+@keyframes introTileSeq{0%{transform:scale(.7);opacity:0;background:#e8f0fe;color:#1455d9;box-shadow:none}18%{transform:scale(1);opacity:1;background:#e8f0fe;color:#1455d9}34%{background:linear-gradient(145deg,#1e6bff,#0b3d91);color:#fff;transform:scale(1.06)}52%{transform:translateY(-34px) scale(.82);opacity:1}72%,100%{transform:translateY(-58px) scale(.7);opacity:0}}
+@keyframes introNameSeq{0%,42%{opacity:0;transform:translateY(26px)}62%,84%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-18px)}}
+.provider-layout .screen{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;height:auto!important;overflow:visible!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -1317,7 +1328,7 @@ function regenQr(id){confirmModal("Regenerate QR?","The old QR code will stop wo
 function showIntro(){
   const old=document.getElementById("intro");if(old)old.remove();
   const d=document.createElement("div");d.id="intro";
-  d.innerHTML=`<div class="intro-tile">H</div><div class="intro-name">HELP ME <span>LK</span></div><div class="intro-tag">Find • Connect • Get Help</div>`;
+  d.innerHTML=`<div class="intro-flood"></div><div class="intro-tile">H</div><div class="intro-name">HELP ME <span>LK</span></div><div class="intro-tag">Find • Connect • Get Help</div>`;
   document.body.appendChild(d);setTimeout(()=>d.remove(),2600);
 }
 async function toggleQR(id){const p=providerById(id);if(!p)return;
