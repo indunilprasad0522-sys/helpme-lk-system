@@ -1028,6 +1028,103 @@ input:focus,select:focus,textarea:focus{border-color:var(--cl-blue2)!important;b
 <meta name="apple-mobile-web-app-title" content="HELPME LK">
 <link rel="apple-touch-icon" href="icon.png">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+
+<style id="best-design-2026-12-17">
+/* Best of help-me-lk.html + helpme-lk-preview.html, mapped to live markup */
+:root{--bd-navy:#061a44;--bd-navy2:#0a2a6e;--bd-blue:#1e4fd8;--bd-blue2:#1f6bff;--bd-sky:#5b9bff;--bd-tint:#e8f0ff;--bd-bg:#f3f6fc;--bd-ink:#0b1a38;--bd-muted:#5a6783;--bd-line:#e4eaf5;--bd-orange:#ffa51f;--bd-yellow:#ffc21a;--bd-grad:linear-gradient(135deg,#1f6bff,#0b4fd1 48%,#082a7a);--bd-hero:radial-gradient(130% 80% at 100% 0,#4b86ff 0,#1e4fd8 42%,transparent 76%),#0b2470;--bd-shadow:0 8px 24px rgba(27,58,138,.10),0 2px 6px rgba(27,58,138,.05)}
+body{background:radial-gradient(circle at 15% 0,rgba(91,155,255,.28),transparent 34%),linear-gradient(180deg,#eef4ff,var(--bd-bg) 42%,#fff8e6 135%);color:var(--bd-ink)}
+.card,.provider-layout .card,.admin-layout .card{border:1px solid rgba(196,213,255,.75)!important;border-radius:22px!important;box-shadow:var(--bd-shadow)!important}
+.btn,button.btn{min-height:48px;border-radius:16px!important;font-weight:800!important}
+.btn-blue{background:var(--bd-grad)!important;box-shadow:0 8px 20px rgba(30,79,216,.34)!important}
+.btn-yellow{background:linear-gradient(135deg,#ffd34d,#ff9d0a)!important;color:#4a2c00!important;box-shadow:0 8px 20px rgba(255,157,10,.30)!important}
+.btn-green{background:linear-gradient(135deg,#16c784,#07945b)!important;color:#fff!important}
+.btn-red{background:linear-gradient(135deg,#fff1f0,#ffe0dc)!important;color:#c81e1e!important;border:1.5px solid #ffc7c2!important}
+.btn-ghost{background:#fff!important;color:var(--bd-blue)!important;border:1.5px solid #c4d5ff!important}
+input,select,textarea{min-height:52px;border-radius:16px!important;border:1.5px solid #d7e3f7!important;background:#f7faff!important;font-size:16px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--bd-blue2)!important;box-shadow:0 0 0 4px rgba(31,107,255,.15)!important;background:#fff!important}
+label{font-weight:700!important;color:#31466e!important}
+.badge,.status,.pill{border-radius:10px!important;font-weight:800!important}
+.table-wrap,.tablewrap{overflow:auto!important;-webkit-overflow-scrolling:touch;border-radius:18px!important}
+table{border-collapse:separate!important;border-spacing:0!important}
+th{background:var(--bd-tint)!important;color:var(--bd-navy2)!important;position:sticky;top:0;z-index:2}
+tbody tr:nth-child(even) td{background:#f8fbff!important}
+tbody tr:hover td{background:#eef4ff!important}
+td,th{font-variant-numeric:tabular-nums}
+
+/* Distinct premium logins: Provider = sky wave, Admin = navy workspace */
+.auth-wrap{min-height:100dvh!important;display:grid!important;place-items:start center!important;padding:16px 14px 32px!important;background:radial-gradient(90% 260px at 50% 0,rgba(31,107,255,.28),transparent 72%),linear-gradient(180deg,#dbeafe,#eef4fb 220px,var(--bd-bg) 220px)!important}
+.auth-card{width:min(430px,100%)!important;padding:0 22px 26px!important;overflow:hidden!important;border-radius:30px!important;background:#fff!important;border:1px solid rgba(196,213,255,.9)!important;box-shadow:0 24px 60px rgba(6,26,68,.18)!important}
+.auth-card:before,.auth-card::before{content:none!important;display:none!important}
+.auth-hero{position:relative;margin:0 -22px 20px;padding:28px 24px 42px;color:#fff;text-align:center;overflow:hidden}
+.auth-hero .wordmark{color:#fff!important;font-size:31px!important;letter-spacing:-.04em!important}
+.auth-hero .wordmark span{color:var(--bd-orange)!important}
+.auth-hero p{margin-top:7px;color:#dbeafe;font-size:13.5px;line-height:1.45}
+.auth-hero .welcome-points{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:14px}
+.auth-hero .welcome-points span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;backdrop-filter:blur(10px)}
+.auth-provider .auth-hero,.auth-plain .auth-hero{background:linear-gradient(180deg,#0b3285,#2b7cf6)}
+.auth-provider .auth-hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-34px;height:58px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0}
+.auth-admin .auth-hero{background:radial-gradient(circle at 90% 0,rgba(255,165,31,.42),transparent 38%),linear-gradient(145deg,#041633,#0a2a6e 58%,#0b4fd1);text-align:left;padding-bottom:30px}
+.auth-admin .auth-hero .welcome-points{justify-content:flex-start}
+.auth-kicker{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 11px;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-bottom:13px}
+.auth-tile{width:52px;height:52px;margin:0 auto 12px;border-radius:16px;background:linear-gradient(145deg,#2b7cf6,#0a1a4f);border-bottom:4px solid var(--bd-orange);display:grid;place-items:center;font-size:29px;font-weight:900;box-shadow:0 12px 26px rgba(6,26,68,.35)}
+.auth-admin .auth-tile{margin-left:0;background:linear-gradient(145deg,#ffc21a,#ff8a00);color:#3a2400;border-bottom-color:#fff}
+.auth-card h1{font-size:27px!important;letter-spacing:-.03em!important;color:var(--bd-navy)!important}
+.auth-card .field input{border-radius:16px!important;padding:14px 16px!important}
+.auth-card .pw-wrap button{min-height:48px}
+.auth-card .btn-blue{width:100%;padding:15px!important;font-size:16px!important;border-radius:16px!important}
+
+/* Provider mobile premium */
+.provider-layout .screen{max-width:430px!important;margin:0 auto!important;padding-bottom:132px!important}
+.provider-layout .screen.light{background:linear-gradient(180deg,#f7fbff,#eef4fb)!important}
+.provider-layout .screen.dark{background:radial-gradient(circle at 90% 0,rgba(30,107,255,.38),transparent 42%),linear-gradient(180deg,#061033,#07224d 55%,#0b2a5b)!important}
+.provider-layout .due-card,.provider-layout .free-jobs-card{background:var(--bd-hero)!important;color:#fff!important;border-radius:24px!important}
+.provider-nav{position:fixed!important;z-index:60;left:50%!important;transform:translateX(-50%);width:min(430px,calc(100% - 20px))!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;height:78px!important;padding:7px 5px!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;border-radius:28px!important;border:1px solid rgba(255,255,255,.88)!important;background:rgba(255,255,255,.88)!important;backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 18px 42px rgba(6,26,68,.24)!important}
+.provider-nav a{height:62px!important;border-radius:20px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5a6783!important;font-size:10px!important;font-weight:800!important}
+.provider-nav a.on{background:var(--bd-grad)!important;color:#fff!important;box-shadow:0 10px 22px rgba(11,79,209,.32)}
+.provider-nav a[href$="/qr"] .n-ico{background:linear-gradient(145deg,#38bdf8,#1e4fd8 55%,#7c3aed)!important;color:#fff!important;width:54px!important;height:54px!important;border-radius:50%!important;display:grid!important;place-items:center;margin:-28px auto 1px!important;border:3px solid #fff!important;box-shadow:0 14px 30px rgba(30,79,216,.45),0 0 0 6px rgba(91,155,255,.18)!important}
+
+/* Admin mobile premium, desktop sidebar preserved */
+.admin-layout .sidebar{background:linear-gradient(180deg,var(--bd-navy),var(--bd-navy2))!important}
+.admin-layout .nav-item{border-radius:14px!important;min-height:48px}
+.admin-layout .nav-item.on{background:var(--bd-grad)!important;color:#fff!important;box-shadow:0 8px 20px rgba(11,79,209,.35)}
+.admin-nav{height:72px!important;border-radius:26px!important;background:rgba(255,255,255,.88)!important;backdrop-filter:blur(22px) saturate(1.7)!important;box-shadow:0 16px 38px rgba(6,26,68,.22)!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;overflow-x:auto!important}
+.admin-nav a{min-width:58px;border-radius:18px!important;font-weight:800!important}
+.admin-nav a.on{background:var(--bd-grad)!important;color:#fff!important}
+@media(max-width:760px){
+ .admin-layout .main{padding:16px 14px 112px!important;max-width:100%!important}
+ .admin-layout .card{padding:16px!important}
+ .admin-layout .grid,.admin-layout .fields{grid-template-columns:1fr!important}
+ .admin-layout .stats{grid-template-columns:1fr 1fr!important}
+ .topbar h1{font-size:22px!important}
+ .auth-wrap{padding:0!important;place-items:stretch center!important}
+ .auth-card{width:100%!important;min-height:100dvh;border-radius:0!important;border:0!important}
+ .auth-hero{margin:0 -22px 20px;padding-top:calc(28px + env(safe-area-inset-top))}
+}
+
+/* QR review premium */
+.lang-btns button,.star-pick button{min-height:52px;border-radius:16px!important}
+.review-photo{border:5px solid #fff!important;box-shadow:0 0 0 6px rgba(91,155,255,.25),0 16px 34px rgba(6,26,68,.18)!important}
+.qr-logo{filter:drop-shadow(0 10px 20px rgba(6,26,68,.18))}
+.progress{height:8px!important;border-radius:99px!important;overflow:hidden;background:#dbeafe!important}
+
+/* Monarch intro */
+#intro{position:fixed!important;inset:0!important;z-index:9999!important;background:#fff!important;overflow:hidden!important;display:grid!important;place-items:center!important}
+.intro-flood{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 42%,#2b7cf6,#1e4fd8 42%,#0a2470 78%);clip-path:circle(0 at 50% 42%);animation:bdFlood 1.15s .55s cubic-bezier(.7,0,.2,1) forwards}
+.intro-lock{position:relative;z-index:2;display:flex;align-items:center;gap:16px;padding:24px}
+.intro-tile{width:76px;height:76px;border-radius:22px;background:#e8f0ff;color:#b9cdf5;display:grid;place-items:center;font-size:44px;font-weight:900;box-shadow:0 16px 36px rgba(6,26,68,.16);animation:bdTile .65s .15s ease forwards,bdShift .7s 1.35s ease forwards}
+.intro-copy{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;animation:bdWord .75s 1.45s cubic-bezier(.2,.8,.2,1) forwards}
+.intro-name{font-size:34px;font-weight:900;letter-spacing:-.04em;color:#fff;line-height:1}
+.intro-name span{color:var(--bd-orange)}
+.intro-tag{margin-top:7px;color:#ffc21a;font-weight:800;font-size:13px;letter-spacing:.04em}
+.intro-skip{position:absolute;z-index:3;right:16px;top:calc(16px + env(safe-area-inset-top));min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);font-weight:800;backdrop-filter:blur(10px)}
+#intro{animation:bdWipe .65s 2.35s ease-in forwards}
+@keyframes bdTile{to{background:linear-gradient(145deg,#2b7cf6,#0a2a6e);color:#fff;border-bottom:5px solid var(--bd-orange)}}
+@keyframes bdFlood{to{clip-path:circle(85% at 50% 42%)}}
+@keyframes bdShift{to{transform:translateX(-4px) scale(.94)}}
+@keyframes bdWord{to{max-width:280px;opacity:1}}
+@keyframes bdWipe{to{clip-path:circle(0 at 50% 112%);opacity:.98}}
+@media(prefers-reduced-motion:reduce){#intro,.intro-flood,.intro-tile,.intro-copy{animation-duration:.01ms!important;animation-delay:0ms!important}.intro-copy{max-width:280px;opacity:1}}
+</style>
 </head>
 <body>
 <script>window.addEventListener("error",e=>{var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML="<div style=\"padding:30px;font-family:sans-serif\">Error: "+(e.message||"unknown")+"</div>"});window.addEventListener("unhandledrejection",e=>{var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML="<div style=\"padding:30px;font-family:sans-serif\">Error: "+((e.reason&&e.reason.message)||e.reason||"unknown")+"</div>"});</script>
@@ -1215,11 +1312,15 @@ function guard(role){
 }
 
 /* ================= AUTH ================= */
-function authShell(inner){
-  return `<div class="auth-wrap"><div class="auth-card">
-  <div class="welcome-hero"><div class="wordmark">HELP ME <span>LK</span></div>
-  <p>Find trusted local service providers.<br>First 5 jobs free for providers.</p>
-  <div class="welcome-points"><span>✓ Verified providers</span><span>★ QR reviews</span><span>◷ 3-day grace</span></div></div>
+function authShell(inner,kind="provider"){
+  const admin=kind==="admin",plain=kind==="plain";
+  return `<div class="auth-wrap auth-${admin?"admin":plain?"plain":"provider"}"><div class="auth-card">
+  <div class="auth-hero welcome-hero">
+    ${plain?"":`<div class="auth-kicker">${admin?"◆ Admin workspace":"● Provider app"}</div><div class="auth-tile">${admin?"A":"H"}</div>`}
+    <div class="wordmark">HELP ME <span>LK</span></div>
+    <p>${plain?"Find. Connect. Get Help.":admin?"Manage jobs, providers, customers and commission securely.":"Your jobs, QR reviews and earnings — all in one place.<br>First 5 jobs free."}</p>
+    <div class="welcome-points">${plain?"<span>★ QR review</span><span>✓ Verified provider</span>":admin?"<span>✓ Jobs</span><span>★ Providers</span><span>◷ Commission</span>":"<span>✓ Verified</span><span>★ QR reviews</span><span>◷ 3-day grace</span>"}</div>
+  </div>
   ${inner}</div></div>`;
 }
 function pwField(id,label,ph){return `<div class="field"><label>${label}</label><div class="pw-wrap">
@@ -1240,7 +1341,7 @@ async function viewAdminLogin(){
     ${pwField("a-pass","Password","••••••••")}
     <button class="btn btn-blue btn-block" id="a-btn" style="padding:14px">${hasAdmin?"LOGIN":"CREATE ADMIN & LOGIN"}</button>
     <p class="muted" style="text-align:center;margin-top:16px">Forgot password? Contact the system owner to reset it in Supabase.</p>
-    <p class="small" style="text-align:center;margin-top:10px">Are you a provider? <a href="#/provider/login"><b>Provider Login →</b></a></p>`);
+    <p class="small" style="text-align:center;margin-top:10px">Are you a provider? <a href="#/provider/login"><b>Provider Login →</b></a></p>`,"admin");
   $("#a-btn").onclick=async()=>{
     const email=$("#a-email").value.trim().toLowerCase(),pass=$("#a-pass").value;
     const err=m=>{$("#auth-err").innerHTML=`<div class="err">${esc(m)}</div>`};
@@ -1282,7 +1383,7 @@ async function viewProviderLogin(){
     ${pwField("p-pass","Password","••••••••")}
     <button class="btn btn-blue btn-block" id="p-btn" style="padding:14px">LOGIN</button>
     <p class="muted" style="text-align:center;margin-top:16px">Forgot password? Contact HELPME LK Admin to reset it.</p>
-    <p class="small" style="text-align:center;margin-top:10px">Admin? <a href="#/login"><b>Admin Login →</b></a></p>`);
+    <p class="small" style="text-align:center;margin-top:10px">Admin? <a href="#/login"><b>Admin Login →</b></a></p>`,"provider");
   $("#p-btn").onclick=async()=>{
     const email=$("#p-email").value.trim().toLowerCase(),pass=$("#p-pass").value;
     const err=m=>{$("#auth-err").innerHTML=`<div class="err">${esc(m)}</div>`};
@@ -1415,7 +1516,7 @@ async function viewReviewPage(token){
   $("#app").innerHTML=`<div class="auth-wrap"><div class="auth-card" style="text-align:center">
     <div class="wordmark">HELP ME <span>LK</span></div>
     <div class="skeleton" style="height:18px;margin:22px 30px 10px"></div><div class="skeleton" style="height:18px;margin:0 50px"></div></div></div>`;
-  if(!sb){$("#app").innerHTML=authShell(`<h1 style="text-align:center">⚠️</h1><p class="muted" style="text-align:center">System is being set up. Please try again soon.</p>`);return}
+  if(!sb){$("#app").innerHTML=authShell(`<h1 style="text-align:center">⚠️</h1><p class="muted" style="text-align:center">System is being set up. Please try again soon.</p>`,"plain");return}
   await loadAll();
   const p=DB.providers.find(x=>String(x.qr_token)===String(token));
   const t=()=>I18N[reviewLang];
@@ -1552,9 +1653,9 @@ function regenQr(id){confirmModal("Regenerate QR?","The old QR code will stop wo
   if(r.error)return toast(r.error.message,"err-t");toast("New QR created ✓","ok-t");route()})}
 function showIntro(){
   const old=document.getElementById("intro");if(old)old.remove();
-  const d=document.createElement("div");d.id="intro";
-  d.innerHTML=`<div class="intro-flood"></div><div class="intro-tile">H</div><div class="intro-name">HELP ME <span>LK</span></div><div class="intro-tag">Find • Connect • Get Help</div>`;
-  document.body.appendChild(d);setTimeout(()=>d.remove(),2600);
+  const d=document.createElement("div");d.id="intro";d.setAttribute("role","presentation");
+  d.innerHTML=`<div class="intro-flood"></div><div class="intro-lock"><div class="intro-tile">H</div><div class="intro-copy"><div class="intro-name">HELP ME <span>LK</span></div><div class="intro-tag">Find. Connect. Get Help.</div></div></div><button type="button" class="intro-skip" onclick="document.getElementById('intro')?.remove()">Skip</button>`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3050);
 }
 async function toggleQR(id){const p=providerById(id);if(!p)return;
   const next=String(p.qr_status||"").toUpperCase()==="ACTIVE"?"INACTIVE":"ACTIVE";
@@ -2152,7 +2253,7 @@ async function route(){
   }catch(e){
     console.error(e);
     $("#app").innerHTML=authShell(`<h1>⚠️ Something went wrong</h1><p class="muted" style="margin:10px 0 18px">${esc(e.message||e)}</p>
-    <button class="btn btn-blue btn-block" onclick="location.hash='#/login';route()">Back to Login</button>`);
+    <button class="btn btn-blue btn-block" onclick="location.hash='#/login';route()">Back to Login</button>`,"plain");
   }
 }
 window.addEventListener("hashchange",route);
