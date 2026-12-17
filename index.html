@@ -929,16 +929,36 @@ async function viewDashboard(){
     const distMax=Math.max(1,...Object.values(distCount));
     const top=[...DB.providers].sort((a,b)=>(b.completed_jobs||0)-(a.completed_jobs||0)).slice(0,5);
     const live=completed.filter(j=>j.complaint_deadline&&new Date(j.complaint_deadline)>Date.now());
-    $("#app").innerHTML=shell("dashboard","Provider Dashboard",greet+", let's earn today",`
+    $("#app").innerHTML=shell("dashboard","Dashboard","Welcome to HELPME LK",`
+    <div class="grid kpis">
+      <div class="card kpi"><div class="num">${completed.length}</div><div class="lbl">Completed Jobs</div></div>
+      <div class="card kpi"><div class="num">${pending.length}</div><div class="lbl">Pending Jobs</div></div>
+      <div class="card kpi"><div class="num">${DB.providers.length}</div><div class="lbl">Providers</div></div>
+      <div class="card kpi"><div class="num">${rs(income)}</div><div class="lbl">Total Income</div></div>
+      <div class="card kpi"><div class="num">${rs(due)}</div><div class="lbl">Commission Receivable</div></div>
+      <div class="card kpi"><div class="num">${rs(paidTotal)}</div><div class="lbl">Commission Paid</div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Business Growth</h3><p class="muted">${completed.length} completed · ${DB.reviews.length} reviews</p></div>
+    <div class="card" style="margin-top:16px"><h3>Top Providers</h3>${top.map(x=>`<p><b>${esc(x.name)}</b> · ${x.completed_jobs||0} jobs</p>`).join("")}</div>
+    `);
+  };
+  render();autoRefresh(viewDashboard);
+}
+
+async function viewProviderDashboard(){
+  const p=await myProvider();if(!p)return;
+  const jobs=DB.jobs.filter(j=>String(j.provider_id)===String(p.id));
+  const earnings=jobs.filter(j=>String(j.status).toLowerCase()==="completed").reduce((a,j)=>a+Number(j.price||0),0);
+  const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+  $("#app").innerHTML=shell("dashboard","Provider Dashboard",greet+", let's earn today",`
   <div class="provider-hero" style="background:linear-gradient(145deg,#041633,#0b3d91 60%,#1e6bff);border-radius:28px;padding:24px;color:#fff">
     <div style="display:inline-block;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:800">◷ COMMISSION DUE</div>
     <div style="margin-top:18px;opacity:.9">Total Payable</div>
     <div style="font-size:52px;font-weight:900;line-height:1">${rs(p.commission_due)}</div>
     <div style="margin-top:14px;display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:8px 14px">◷ ${Number(p.commission_due)?"Pay within "+settings().grace_period_days+" days":"No commission due"} ›</div>
-    <div style="height:6px;background:rgba(255,255,255,.3);border-radius:99px;margin:18px 0"><div style="height:100%;width:${Number(p.commission_due)?65:100}%;background:#fff;border-radius:99px"></div></div>
-    <button class="btn" style="width:100%;background:#eaf2ff;color:#0b3d91;border-radius:999px;padding:16px;font-weight:900">PAY NOW →</button>
+    <button class="btn" style="width:100%;background:#eaf2ff;color:#0b3d91;border-radius:999px;padding:16px;font-weight:900;margin-top:18px">PAY NOW →</button>
   </div>
-  <div class="card" style="display:flex;align-items:center;gap:16px;margin-top:16px">${avatarHTML(p,"lg")}<div class="grow"><h2 style="margin:0">${esc(p.name)} <span style="color:#1e6bff">✔</span></h2><div class="small">✔ Verified</div><div class="small">★ ${Number(p.rating||0).toFixed(1)} · ${esc(p.work_type||"")} · ${esc(p.city||"")}</div></div><div style="font-size:28px;color:#1e6bff">›</div></div>
+  <div class="card" style="display:flex;align-items:center;gap:16px;margin-top:16px">${avatarHTML(p,"lg")}<div class="grow"><h2 style="margin:0">${esc(p.name)} ✔</h2><div class="small">✔ Verified</div><div class="small">★ ${Number(p.rating||0).toFixed(1)} · ${esc(p.work_type||"")} · ${esc(p.city||"")}</div></div><div style="font-size:28px;color:#1e6bff">›</div></div>
   ${newJobBanner(jobs)}${providerChartHTML(jobs,p,earnings)}${providerInsightsHTML(jobs,p,earnings)}
   `,true);
   autoRefresh(viewProviderDashboard);
