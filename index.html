@@ -1009,6 +1009,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--cl-blue2)!important;b
 .tick-circle{stroke:var(--cl-blue2)!important}.tick-mark{stroke:var(--cl-blue)!important}
 @media(max-width:520px){.provider-layout .main,.admin-layout .main{padding-left:14px!important;padding-right:14px!important}.auth-card{padding:22px 18px!important}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== Shortcoming fixes: compact login banner, nav label, PAY NOW ===== */
+.auth-wrap{min-height:100dvh!important;align-items:flex-start!important;padding:14px 14px 28px!important;background:radial-gradient(90% 220px at 50% 0,rgba(31,107,255,.28),transparent 72%),linear-gradient(180deg,#0a3691 0,#0a3691 118px,var(--cl-bg) 118px)!important}
+.auth-card{margin-top:0!important}
+.welcome-hero{margin:-4px -4px 14px!important;padding:12px 12px 11px!important;border-radius:20px!important}
+.welcome-hero .wordmark{font-size:27px!important;line-height:1.05!important}
+.welcome-hero p{margin-top:4px!important;font-size:12.5px!important;line-height:1.4!important}
+.welcome-points{margin-top:8px!important;gap:6px!important}
+.welcome-points span{padding:4px 8px!important;font-size:10.5px!important}
+.provider-nav{height:74px!important;padding:6px 4px!important}
+.provider-nav a{height:60px!important;gap:2px!important;padding:3px 0 7px!important;justify-content:center!important}
+.provider-nav a .n-ico{width:20px!important;height:20px!important;flex:0 0 20px!important}
+.provider-nav a .n-ico svg{width:19px!important;height:19px!important}
+.provider-nav a>span:last-child{position:relative!important;z-index:3!important;display:block!important;line-height:1.15!important;padding-bottom:1px!important}
+.provider-nav a.on{color:var(--cl-blue)!important}
+.provider-nav a.on:after{bottom:1px!important;height:3px!important;z-index:2!important}
+.provider-nav a:nth-child(3) .n-ico{width:56px!important;height:56px!important;flex-basis:56px!important;margin-top:-30px!important}
+.provider-layout .pay-now-btn{background:linear-gradient(135deg,#ffd34d,#ffb300 55%,#ff8a00)!important;color:#061a44!important;border:0!important;box-shadow:0 14px 28px rgba(255,157,10,.38),inset 0 1px 0 rgba(255,255,255,.65)!important}
+.provider-layout .pay-now-btn .arrow-circle{background:linear-gradient(145deg,#1f6bff,#082a7a)!important;color:#fff!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -1884,7 +1903,7 @@ async function viewProviderDashboard(){
     <div class="due-meta"><span class="pill" style="background:rgba(255,193,7,.2);color:#fde68a">◷ ${esc(g.label)}</span><span class="due-date">${p.grace_period_start?"Due "+fmtDate(new Date(new Date(p.grace_period_start).getTime()+settings().grace_period_days*864e5)):""}</span></div>
     <div class="due-progress"><div class="track"><div class="bar" style="width:${due?35:100}%"></div></div></div>
     <div class="due-progress-labels"><span>Rs. 0</span><span>${due?"35% paid":"Nothing due"}</span><span>${rs(due)}</span></div>
-    <a class="pay-now-btn" href="#/provider/commission" style="display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#0b3d91;font-weight:900;border-radius:999px;padding:15px;margin-top:16px;text-decoration:none">PAY NOW <span class="arrow-circle">→</span></a>
+    <a class="pay-now-btn" href="#/provider/commission" style="display:flex;align-items:center;justify-content:center;gap:12px;font-weight:900;border-radius:999px;padding:15px;margin-top:16px;text-decoration:none">PAY NOW <span class="arrow-circle">→</span></a>
   </div>
   <div class="card profile-card" style="display:flex;align-items:center;gap:14px;margin-top:14px">${provAvatar(p,62)}
     <div style="flex:1"><div style="font-size:22px;font-weight:900">${esc(p.name)} ${p.confirmed?'<span style="color:#1455d9">✔</span>':""}</div>
