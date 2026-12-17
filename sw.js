@@ -1,5 +1,5 @@
-/* HELP ME LK service worker v20261217y — network-first so updates show immediately, cache only as offline fallback */
-const CACHE='helpme-v20261217y';
+/* HELP ME LK service worker v20261217z — network-first so updates show immediately, cache only as offline fallback */
+const CACHE='helpme-v20261217z';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./manifest.json'])).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})())});
 self.addEventListener('fetch',e=>{
