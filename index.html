@@ -1557,6 +1557,35 @@ function showIntro(){
   d.innerHTML=`<h1>${"HELP ME".split("").map((c,i)=>`<i style="font-style:normal;display:inline-block;animation:introPop .7s cubic-bezier(.2,1.6,.4,1) ${i*0.08}s both">${c===" "?"&nbsp;":c}</i>`).join("")} <span>${"LK".split("").map((c,i)=>`<i style="font-style:normal;display:inline-block;animation:introPop .7s cubic-bezier(.2,1.6,.4,1) ${(7+i)*0.08}s both">${c}</i>`).join("")}</span></h1><p>FIND • CONNECT • GET HELP</p><div class="bar"><i></i></div>`;
   document.body.appendChild(d);setTimeout(()=>d.remove(),3100)}
 
+
+let adminJobTab="ALL";
+async function viewJobs(){
+  if(!guard("admin"))return;await loadAll();
+  let jobs=[...DB.jobs].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  if(adminJobTab!=="ALL")jobs=jobs.filter(j=>String(j.status).toLowerCase()===adminJobTab);
+  const prov=id=>DB.providers.find(x=>String(x.id)===String(id));
+  $("#app").innerHTML=shell("jobs","Jobs","Manage customer jobs and providers",`
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <div><div style="color:#92a0b3;font-size:11px;font-weight:800;letter-spacing:1.2px">JOB MANAGEMENT</div>
+    <h1 style="margin:6px 0 0;font-size:30px;letter-spacing:-.9px">All jobs</h1>
+    <div style="color:#8793a6;margin-top:5px">${DB.jobs.length} job(s) across the network</div></div>
+    <a class="btn" href="#/jobs/new" style="background:#2e6bea;color:#fff">＋ New Job</a></div>
+  <div class="tabs">${[["ALL","All"],["new","Pending"],["in_progress","Active"],["completed","Completed"],["cancelled","Cancelled"]].map(([k,l])=>`<button class="tab ${adminJobTab===k?"on":""}" onclick="adminJobTab='${k}';viewJobs()">${l}</button>`).join("")}</div>
+  <div class="card" style="margin-top:16px;padding:6px 18px">
+  ${jobs.map(j=>{const pr=prov(j.provider_id);return `<div class="row" style="padding:16px 0;border-bottom:1px solid #eef2f7;flex-wrap:wrap;gap:10px">
+    <div class="grow" style="min-width:200px"><b>${esc(j.job_code||"")}</b> · ${esc(j.title||j.work_description||"Job")}
+    <div class="muted small">${esc(j.customer_name||"")} ${esc(j.customer_phone||"")} · ${esc(j.city||j.district||"")}</div>
+    <div class="muted small">Provider: ${pr?esc(pr.name):"Not assigned"}</div></div>
+    <span class="pill">${esc(j.status||"")}</span><b>${rs(j.price)}</b>
+    ${String(j.status).toLowerCase()!=="completed"?`<button class="btn" style="background:#18a875;color:#fff" onclick="adminCompleteJob('${j.id}')">Mark Completed</button>`:`<span class="pill" style="background:#eaf8f1;color:#119365">Completed</span>`}
+  </div>`}).join("")||'<p class="muted" style="padding:18px 0">No jobs in this list.</p>'}
+  </div>`);
+}
+async function adminCompleteJob(id){
+  const job=DB.jobs.find(j=>String(j.id)===String(id));if(!job)return;
+  if(!confirm("Mark this job completed?"))return;
+  await completeJob(job);await loadAll();viewJobs();
+}
 /* ================= ROUTER ================= */
 async function route(){
   if(!window._introShown){showIntro();window._introShown=true}
