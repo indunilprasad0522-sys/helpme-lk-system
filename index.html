@@ -822,6 +822,20 @@ h1,h2,h3,.section-title,.wordmark{font-family:Poppins,Inter,sans-serif;letter-sp
 .provider-layout .free-jobs-card *{color:inherit}
 .provider-layout .free-jobs-card{background:linear-gradient(135deg,#041633,#0b3d91)!important;color:#fff!important}
 .provider-layout .free-jobs-card div,.provider-layout .free-jobs-card p{color:#fff!important}
+
+.provider-nav{position:fixed;z-index:60;left:50%;transform:translateX(-50%);width:min(430px,calc(100% - 20px));bottom:calc(10px + env(safe-area-inset-bottom));height:74px;padding:6px 4px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;border-radius:26px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.92);backdrop-filter:blur(22px) saturate(1.45);box-shadow:0 16px 38px rgba(3,22,51,.22);overflow:visible!important}
+.provider-nav button{position:relative;height:62px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#5b6b82;font-size:10px;font-weight:800;border-radius:19px;overflow:visible!important}
+.provider-nav button.active{background:linear-gradient(135deg,#1e6bff,#7c3aed);color:#fff;box-shadow:0 10px 22px rgba(30,107,255,.35)}
+.provider-nav button .nav-ico{font-size:20px;line-height:1}
+.provider-nav button.qr-btn .nav-ico{width:52px;height:52px;margin-top:-30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#1e6bff,#0b3d91);border:4px solid #fff;box-shadow:0 12px 26px rgba(20,85,217,.45);font-size:22px}
+.provider-nav button.qr-btn.active{background:transparent;color:#0b3d91;box-shadow:none}
+
+.provider-nav a{position:relative;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#5b6b82!important;font-size:10px;font-weight:800;border-radius:19px;overflow:visible!important;text-decoration:none}
+.provider-nav a.on{background:linear-gradient(135deg,#1e6bff,#7c3aed)!important;color:#fff!important;box-shadow:0 10px 22px rgba(30,107,255,.35)}
+.provider-nav a .n-ico{font-size:20px;line-height:1;display:grid;place-items:center}
+.provider-nav a:nth-child(3) .n-ico{width:54px;height:54px;margin-top:-32px;border-radius:50%;color:#fff;background:linear-gradient(145deg,#1e6bff,#0b3d91)!important;border:4px solid #fff;box-shadow:0 12px 26px rgba(20,85,217,.45)}
+.provider-nav a:nth-child(3).on{background:transparent!important;color:#0b3d91!important;box-shadow:none}
+.provider-layout main,.provider-layout .main{padding-bottom:120px!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
