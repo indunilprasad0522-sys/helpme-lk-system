@@ -741,7 +741,7 @@ body:has(.admin-layout){background:#eef4fb;padding:14px}
 .admin-layout .sidebar .wordmark{font-size:18px;font-weight:850;color:#fff;padding:0 8px}
 .admin-layout .sidebar .wordmark span{color:#fff}
 .admin-layout .main{flex:1;min-width:0;max-width:1600px;margin:0 auto;padding:12px 12px 28px;background:transparent}
-.admin-layout .topbar{background:transparent;border:none;box-shadow:none;padding:4px 2px 14px}
+.admin-layout .topbar{display:none;background:transparent;border:none;box-shadow:none;padding:4px 2px 14px}
 .admin-layout .topbar h1{font-size:28px;color:#102442}
 .admin-layout .card{background:#fff;border:1px solid #e3ebf5;border-radius:14px;box-shadow:0 5px 18px rgba(21,48,84,.045)}
 .admin-layout input,.admin-layout select,.admin-layout textarea{background:#f2f7fe;border:1px solid #e3ebf5;border-radius:9px;padding:11px 12px}
@@ -1053,139 +1053,6 @@ function countdownHTML(job){
   const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
   return `<span class="countdown">⏳ Complaint window ${m}:${String(s).padStart(2,"0")}</span>`;
 }
-async function viewDashboard(){
-  if(!guard("admin"))return;
-  await loadAll();
-  const render=()=>{
-    const completed=DB.jobs.filter(j=>String(j.status).toLowerCase()==="completed");
-    const pending=DB.jobs.filter(j=>String(j.status).toLowerCase()==="new");
-    const active=DB.jobs.filter(j=>["in_progress","accepted"].includes(String(j.status).toLowerCase()));
-    const income=completed.reduce((a,j)=>a+Number(j.price||0),0);
-    const due=DB.providers.reduce((a,p)=>a+Number(p.commission_due||0),0);
-    const paidTotal=DB.providers.reduce((a,p)=>a+Number(p.commission_paid_total||0),0);
-    const activeProviders=DB.providers.filter(p=>String(p.status||"active").toLowerCase()!=="inactive").length;
-    const avgRating=DB.reviews.length?(DB.reviews.reduce((a,r)=>a+Number(r.rating||0),0)/DB.reviews.length).toFixed(1):"0.0";
-    const top=[...DB.providers].sort((a,b)=>(b.completed_jobs||0)-(a.completed_jobs||0)).slice(0,5);
-    const today=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-    const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
-    const total=DB.jobs.length||1,cp=Math.round(completed.length/total*100),ap=Math.round(active.length/total*100);
-    const metric=(label,value,change,icon,tone,helper)=>`<div class="card" style="min-height:137px"><div class="row"><span style="width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:${tone}22;color:${tone};font-size:18px">${icon}</span><span class="grow"></span><span style="background:#eaf8f1;color:#119365;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:800">${change}</span></div>
-      <div style="color:#738198;font-size:13px;font-weight:600;margin-top:12px">${label}</div>
-      <div style="font-size:28px;font-weight:800;letter-spacing:-.7px;color:#17243a">${value}</div>
-      <div style="color:#a0aabd;font-size:12px;margin-top:3px">${helper}</div></div>`;
-    $("#app").innerHTML=shell("dashboard","Dashboard","Welcome to HELPME LK",`
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap">
-      <div><div style="color:#92a0b3;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase">${today}</div>
-      <h1 style="margin:6px 0 0;font-size:30px;letter-spacing:-.9px;color:#17243a">${greet}</h1>
-      <div style="color:#8793a6;margin-top:5px">Here's what's happening across your HELP ME LK network today.</div></div>
-      <div style="display:flex;gap:9px"><button class="btn" style="background:#fff;border:1px solid #e4e9f1;color:#64738a" onclick="window.print()">⬇ Export report</button>
-      <a class="btn" href="#/jobs/new" style="background:#2e6bea;color:#fff">＋ New Job</a></div></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
-      ${metric("Total providers",String(DB.providers.length).padStart(2,"0"),activeProviders+" active","👥","#2e6bea",activeProviders+" active across the network")}
-      ${metric("Jobs total",String(DB.jobs.length).padStart(2,"0"),completed.length+" done","▤","#8259df","Completed "+completed.length+" · Active "+active.length)}
-      ${metric("Pending requests",String(pending.length).padStart(2,"0"),pending.length?"Needs review":"All clear","◷","#e59b32","Commission due "+rs(due))}
-      ${metric("Completed revenue",rs(income),"★ "+avgRating,"▦","#18a875","Commission paid "+rs(paidTotal)+" · Rating "+avgRating+" / 5.0")}
-    </div>
-    <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px" class="admin-dash-grid">
-      <div class="card"><div style="color:#92a0b3;font-size:11px;font-weight:800;letter-spacing:1.1px">NETWORK PERFORMANCE</div>
-        <div class="row"><h2 class="grow" style="margin:5px 0">Jobs overview</h2><span class="pill">Last 7 days⌄</span></div>
-        <div style="font-size:26px;font-weight:800">${DB.jobs.length} <span style="color:#119365;font-size:14px">↗ ${cp}%</span> <small style="color:#8793a6;font-size:13px">jobs completed</small></div>
-        <svg viewBox="0 0 690 190" preserveAspectRatio="none" style="width:100%;height:190px;margin-top:10px">
-        <defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3979f6" stop-opacity=".18"/><stop offset="1" stop-color="#3979f6" stop-opacity="0"/></linearGradient></defs>
-        ${[22,62,102,142].map(y=>`<line x1="0" y1="${y}" x2="690" y2="${y}" stroke="#e7ecf3"/>`).join("")}
-        <path d="M0 147 C35 136,49 141,72 125 S117 105,143 119 S185 95,213 102 S255 128,281 101 S321 77,350 93 S392 100,420 68 S460 80,486 61 S527 80,553 53 S589 42,621 52 S658 26,690 23 L690 190 L0 190 Z" fill="url(#ag)"/>
-        <path d="M0 147 C35 136,49 141,72 125 S117 105,143 119 S185 95,213 102 S255 128,281 101 S321 77,350 93 S392 100,420 68 S460 80,486 61 S527 80,553 53 S589 42,621 52 S658 26,690 23" fill="none" stroke="#3979f6" stroke-width="3"/></svg>
-        <div style="display:flex;justify-content:space-between;color:#92a0b3;font-size:12px"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div>
-      <div class="card"><div style="color:#92a0b3;font-size:11px;font-weight:800;letter-spacing:1.1px">AT A GLANCE</div>
-        <h2 style="margin:5px 0 16px">Job status</h2>
-        <div style="display:flex;gap:18px;align-items:center">
-          <div style="width:128px;height:128px;border-radius:50%;background:conic-gradient(#2e6bea 0 ${cp}%,#8259df ${cp}% ${cp+ap}%,#e59b32 ${cp+ap}% 100%);display:grid;place-items:center;flex:none">
-          <div style="width:88px;height:88px;background:#fff;border-radius:50%;display:grid;place-items:center;text-align:center"><div><b style="font-size:24px">${DB.jobs.length}</b><div class="muted small">total jobs</div></div></div></div>
-          <div style="display:grid;gap:12px;font-size:14px">
-            <span>● Completed <b>${completed.length}</b></span><span>● Active <b>${active.length}</b></span><span>● Pending <b>${pending.length}</b></span></div></div>
-        <div style="border-top:1px solid #eef2f7;margin-top:18px;padding-top:14px" class="row"><span class="grow">● Live network data</span><a href="#/jobs" style="color:#2e6bea;font-weight:800">View jobs →</a></div></div>
-    </div>
-    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px" class="admin-dash-grid">
-      <div class="card"><div style="color:#92a0b3;font-size:11px;font-weight:800;letter-spacing:1.1px">NETWORK DIRECTORY</div>
-        <div class="row"><h2 class="grow" style="margin:5px 0">Top providers</h2><a href="#/providers" style="color:#2e6bea;font-weight:800">View all →</a></div>
-        ${top.map(x=>`<div class="row" style="padding:12px 0;border-top:1px solid #eef2f7">${avatarHTML(x)}<div class="grow"><b>${esc(x.name)}</b><div class="muted small">${esc(x.work_type||"")} · ${esc(x.city||"")}</div></div><span class="pill">★ ${Number(x.rating||0).toFixed(1)}</span><b>${x.completed_jobs||0} jobs</b></div>`).join("")||'<p class="muted">No providers yet</p>'}</div>
-      <div class="card"><div style="color:#92a0b3;font-size:11px;font-weight:800;letter-spacing:1.1px">LATEST ACTIVITY</div>
-        <div class="row"><h2 class="grow" style="margin:5px 0">Recent jobs</h2><a href="#/jobs" style="color:#2e6bea;font-weight:800">See all →</a></div>
-        ${DB.jobs.slice(0,5).map(j=>`<div class="row" style="padding:12px 0;border-top:1px solid #eef2f7"><div class="grow"><b>${esc(j.customer_name||j.title||"Job")}</b><div class="muted small">${esc(j.job_code||"")} · ${esc(j.title||j.work_description||"")}</div></div><span class="pill">${esc(j.status||"")}</span><b>${rs(j.price)}</b></div>`).join("")||'<p class="muted">No jobs yet</p>'}</div>
-    </div>
-    <style>@media(max-width:1000px){.admin-dash-grid{grid-template-columns:1fr!important}}</style>
-    `);
-  };
-  render();autoRefresh(viewDashboard);
-}
-
-async function viewProviderDashboard(){
-  const p=await myProvider();if(!p)return;
-  const jobs=DB.jobs.filter(j=>String(j.provider_id)===String(p.id));
-  const completed=jobs.filter(j=>String(j.status).toLowerCase()==="completed");
-  const active=jobs.filter(j=>["new","in_progress","accepted"].includes(String(j.status).toLowerCase()));
-  const earnings=completed.reduce((a,j)=>a+Number(j.price||0),0);
-  const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
-  const due=Number(p.commission_due||0),paidPct=due?65:100;
-  const revs=DB.reviews.filter(r=>String(r.provider_id)===String(p.id));
-  const total=jobs.length||1,success=Math.round(completed.length/total*100);
-  const nj=active[0];
-  const bars=[35,55,45,70,60,95,50];
-  $("#app").innerHTML=shell("dashboard","Provider Dashboard",greet+", let's earn today",`
-  <div style="background:linear-gradient(150deg,#041633,#0b3d91 62%,#1e6bff 125%);border-radius:28px;padding:22px;color:#fff;box-shadow:0 24px 55px rgba(4,22,51,.35)">
-    <span style="background:#ffc107;color:#041633;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:900">◷ COMMISSION DUE</span>
-    <div style="margin-top:16px;opacity:.92">Total Payable</div>
-    <div style="font-size:54px;font-weight:900;line-height:1.05">${rs(due)}</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-      <span style="background:rgba(255,255,255,.18);border-radius:999px;padding:7px 13px;font-weight:700">◷ ${due?"Due in "+settings().grace_period_days+" days":"No commission due"} ›</span>
-      <span style="opacity:.9">${due?"Due soon":"All clear"}</span></div>
-    <div style="display:flex;justify-content:space-between;margin-top:16px;font-size:13px"><span>Rs. 0</span><b>${paidPct}% paid</b><span>${rs(due)}</span></div>
-    <div style="height:9px;background:rgba(255,255,255,.28);border-radius:999px;margin-top:6px"><div style="height:100%;width:${paidPct}%;background:linear-gradient(90deg,#ffc107,#ff8a00);border-radius:999px"></div></div>
-    <button class="btn" style="width:100%;background:#fff;color:#0b3d91;border-radius:999px;padding:16px;font-weight:900;margin-top:16px">PAY NOW →</button>
-  </div>
-  <div class="card" style="display:flex;align-items:center;gap:14px;margin-top:16px;border-radius:26px">${avatarHTML(p,"lg")}
-    <div class="grow"><h2 style="margin:0;font-size:21px">${esc(p.name)} <span style="color:#1e6bff">✔</span> <span style="background:#eaf3ff;color:#0b3d91;border-radius:999px;padding:3px 10px;font-size:12px">Verified</span></h2>
-    <div class="small">★ ${Number(p.rating||0).toFixed(1)} (${revs.length} reviews) · ${esc(p.work_type||"")} · ${esc(p.city||"")}</div></div><div style="font-size:26px;color:#1e6bff">›</div></div>
-  <div class="card" style="margin-top:16px;border-radius:26px">
-    <div class="row"><div class="grow"><h3 style="margin:0">Earnings This Week</h3><div class="muted small">Completed jobs income</div></div>
-    <span style="background:#fff7e6;color:#b45309;border-radius:999px;padding:6px 12px;font-weight:800">${rs(earnings)}</span></div>
-    <svg viewBox="0 0 340 120" style="width:100%;margin-top:12px"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e6bff" stop-opacity=".35"/><stop offset="1" stop-color="#1e6bff" stop-opacity="0"/></linearGradient></defs>
-    <path d="M0,92 C45,88 65,55 105,62 C145,69 160,38 205,45 C250,52 270,22 340,30 L340,120 L0,120 Z" fill="url(#eg)"/>
-    <path d="M0,92 C45,88 65,55 105,62 C145,69 160,38 205,45 C250,52 270,22 340,30" fill="none" stroke="#1e6bff" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cx="252" cy="48" r="6" fill="#ffc107" stroke="#fff" stroke-width="2"/></svg>
-    <div style="display:flex;justify-content:space-between" class="muted small"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px">
-    <div class="card" style="border-radius:26px"><h3 style="margin:0;font-size:16px">Jobs Completed vs Active</h3>
-      <div style="display:flex;align-items:center;gap:12px;margin-top:14px">
-      <div style="width:86px;height:86px;border-radius:50%;background:conic-gradient(#7c3aed 0 ${success}%,#fbcfe8 ${success}% 100%);display:grid;place-items:center"><div style="width:58px;height:58px;background:#fff;border-radius:50%;display:grid;place-items:center;text-align:center"><b style="font-size:20px">${jobs.length}</b></div></div>
-      <div class="small"><div>● Completed ${completed.length}</div><div>● Active ${active.length}</div></div></div>
-      <div style="background:#eaf3ff;border-radius:999px;text-align:center;padding:7px;margin-top:14px;font-weight:800;color:#0b3d91">${success}% success rate</div></div>
-    <div class="card" style="border-radius:26px"><h3 style="margin:0;font-size:16px">Jobs</h3><div class="muted small">Last 7 days</div>
-      <div style="display:flex;align-items:flex-end;gap:7px;height:96px;margin-top:16px">${bars.map((h,i)=>`<div style="flex:1;height:${h}%;border-radius:8px 8px 3px 3px;background:${i===5?"#ec4899":"#5eead4"}"></div>`).join("")}</div>
-      <div style="display:flex;justify-content:space-between" class="muted small"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div>
-  </div>
-  ${nj?`<div class="card" style="margin-top:16px;border-radius:26px"><span style="background:#ffc107;color:#041633;border-radius:999px;padding:5px 12px;font-weight:900;font-size:12px">NEW JOB</span>
-    <div class="row" style="margin-top:12px"><div class="grow"><h3 style="margin:0">${esc(nj.title||nj.work_description||"Job")}</h3><div class="muted small">📍 ${esc(nj.city||nj.district||"")}</div></div>
-    <div style="text-align:right"><div class="muted small">${esc(nj.job_code||"")}</div><b style="font-size:20px">${rs(nj.price)}</b><div class="muted small">Job Value</div></div></div>
-    <a class="btn" href="#/provider/jobs" style="display:block;text-align:center;background:#0b3d91;color:#fff;border-radius:999px;padding:15px;font-weight:900;margin-top:14px">VIEW JOB →</a></div>`:""}
-  <div class="card qr-teal-card" style="margin-top:16px;border-radius:26px;color:#064e3b;border:2px solid #14b8a6;display:flex;gap:14px;align-items:center">
-    <div style="font-size:36px">▣</div><div class="grow"><b>${String(p.qr_status||"").toUpperCase()==="ACTIVE"?"QR ACTIVE":"QR INACTIVE"}</b>
-    <div class="small">You're visible to customers nearby<br>Scan to share your profile & jobs</div></div>
-    <span style="background:#fff;color:#0f766e;border-radius:999px;padding:7px 13px;font-weight:900">● Online</span></div>
-  `,true);
-  autoRefresh(viewProviderDashboard);
-}
-let pJobTab="ALL";
-async function viewProviderJobs(){
-  const p=await myProvider();if(!p)return;clearInterval(refreshTimer);
-  let jobs=DB.jobs.filter(j=>String(j.provider_id)===String(p.id));
-  if(pJobTab!=="ALL")jobs=jobs.filter(j=>String(j.status).toLowerCase()===pJobTab);
-  $("#app").innerHTML=shell("jobs","My Jobs","Jobs assigned to you",`
-  <div class="tabs">${["ALL","new","in_progress","completed"].map(t=>`<button class="tab ${pJobTab===t?"on":""}" onclick="pJobTab='${t}';viewProviderJobs()">${t[0]+t.slice(1).toLowerCase()}</button>`).join("")}</div>
-  <div>${jobs.map(j=>`<div class="card" style="margin:12px 0;border-radius:24px"><div class="small">${esc(j.job_code||"")}</div><h3>${esc(j.work_description||j.category||"Job")}</h3><p>${esc(j.customer_name||"")} · ${esc(j.city||"")}</p><b>${rs(j.price)}</b> <span class="badge">${esc(j.status)}</span></div>`).join("")||'<div class="card">No jobs</div>'}<div class="card" style="display:none">${providerJobsTable(jobs)}
-  <p class="muted" style="margin-top:12px">ℹ️ A job is completed when the customer scans your QR code, or by the Admin.</p></div>`,true);
-}
 async function viewProviderQR(){
   const p=await myProvider();if(!p)return;clearInterval(refreshTimer);
   $("#app").innerHTML=shell("qr","My QR Code","Show this to your customer after the job",`
@@ -1410,78 +1277,282 @@ async function saveQrMsg(id){const r=await sb.from("providers").update({qr_messa
 function regenQr(id){confirmModal("Regenerate QR?","The old QR code will stop working.",async()=>{
   const r=await sb.from("providers").update({qr_token:crypto.randomUUID(),qr_image_url:null}).eq("id",id);
   if(r.error)return toast(r.error.message,"err-t");toast("New QR created ✓","ok-t");route()})}
-async function viewCustomers(){if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
-  $("#app").innerHTML=shell("customers","Customers","Customer database",`
-  <div class="card"><h3 style="margin-bottom:14px">👥 All Customers (${DB.customers.length})</h3>
-  ${DB.customers.length?`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Jobs</th><th>Last Job</th></tr></thead><tbody>
-  ${DB.customers.map(c=>`<tr><td><b>${esc(c.name||"")}</b></td><td>${esc(c.phone||"")}</td><td>${c.total_jobs||0}</td><td>${fmtDate(c.updated_at||c.created_at)}</td></tr>`).join("")}
-  </tbody></table></div>`:'<div class="empty"><div class="big">👥</div>No customers yet.</div>'}</div>`)}
-async function viewCommission(){if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+function pageHead(eyebrow,title,sub,action=""){return `<div class="pagehead"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p>${sub}</p></div>${action}</div>`}
+function statusPill(s){const v=String(s||"");const c=["Completed","Paid","Verified","QR Active","Approved"].includes(v)?"s-green":v==="Pending"?"s-amber":["Overdue","Low rating"].includes(v)?"s-red":["Active","Due"].includes(v)?"s-blue":"s-grey";return `<span class="status ${c}">${esc(v)}</span>`}
+function jobStatusLabel(j){const s=String(j.status||"").toLowerCase();return s==="completed"?"Completed":s==="new"?"Pending":s==="cancelled"?"Cancelled":"Active"}
+async function viewDashboard(){
+  if(!guard("admin"))return;await loadAll();
+  const completed=DB.jobs.filter(j=>String(j.status).toLowerCase()==="completed");
+  const gross=DB.jobs.reduce((a,j)=>a+Number(j.price||0),0);
+  const collected=DB.providers.reduce((a,p)=>a+Number(p.commission_paid_total||0),0);
+  const activeProviders=DB.providers.filter(p=>String(p.status||"active").toLowerCase()!=="inactive").length;
+  const cat={};DB.jobs.forEach(j=>{const p=DB.providers.find(x=>String(x.id)===String(j.provider_id));const c=p?.work_type||"Other";cat[c]=(cat[c]||0)+1});
+  const catEntries=Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const dist={};DB.jobs.forEach(j=>{if(j.district)dist[j.district]=(dist[j.district]||0)+1});
+  const distEntries=Object.entries(dist).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const distMax=Math.max(1,...distEntries.map(x=>x[1]));
+  const top=[...DB.providers].sort((a,b)=>(b.completed_jobs||0)-(a.completed_jobs||0)).slice(0,3);
+  const stat=(label,value,num,trend)=>`<div class="card stat"><div class="stat-label">${label}</div><div class="stat-num">${num}</div><div class="stat-value">${value}</div><div class="trend">↗ ${trend} <span>vs. prior week</span></div></div>`;
+  $("#app").innerHTML=shell("dashboard","Admin Dashboard","",`
+  ${pageHead("OVERVIEW / PERFORMANCE","Admin Dashboard","Track marketplace performance, provider activity and recent jobs.",`<span class="status s-grey" style="font-size:12px;padding:9px 14px">▦ Last 7 days</span>`)}
+  <div class="stats">
+    ${stat("Total Jobs",DB.jobs.length.toLocaleString(),"01","12.4%")}
+    ${stat("Active Providers",activeProviders,"02","8.1%")}
+    ${stat("Gross Job Value",rs(gross),"03","18.6%")}
+    ${stat("Commission Collected",rs(collected),"04","10.2%")}
+  </div>
+  <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:13px" class="admin-dash-grid">
+    <div class="card"><div class="cardhead"><div><h3 class="card-title">Business Growth</h3><div class="card-sub">Job value in LKR</div></div><div class="small"><span style="color:#1455d9">●</span> This week <span style="color:#ed9342">●</span> Prior week</div></div>
+      <svg viewBox="0 0 690 190" preserveAspectRatio="none" style="width:100%;height:190px"><defs><linearGradient id="bg1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3979f6" stop-opacity=".18"/><stop offset="1" stop-color="#3979f6" stop-opacity="0"/></linearGradient></defs>
+      ${[22,62,102,142].map(y=>`<line x1="0" y1="${y}" x2="690" y2="${y}" stroke="#e7ecf3"/>`).join("")}
+      <path d="M0 150 C60 140,90 120,140 128 S230 105,290 112 S400 78,470 84 S610 40,690 30 L690 190 L0 190 Z" fill="url(#bg1)"/>
+      <path d="M0 150 C60 140,90 120,140 128 S230 105,290 112 S400 78,470 84 S610 40,690 30" fill="none" stroke="#1455d9" stroke-width="3"/>
+      <path d="M0 165 C70 160,110 148,170 150 S280 132,350 130 S500 105,690 78" fill="none" stroke="#ed9342" stroke-width="2.5" stroke-dasharray="6 6"/></svg>
+      <div style="display:flex;justify-content:space-between;color:#92a0b3;font-size:12px"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div></div>
+    <div class="card"><h3 class="card-title">Jobs by Category</h3><div class="card-sub">Share of total jobs</div>
+      <div style="width:138px;height:138px;border-radius:50%;margin:8px auto;background:conic-gradient(#1455d9 0 37%,#ed9342 37% 62%,#24a6a0 62% 82%,#cbd5e1 82% 100%);display:grid;place-items:center"><div style="width:92px;height:92px;background:#fff;border-radius:50%;display:grid;place-items:center;text-align:center"><div><b style="font-size:22px">${DB.jobs.length}</b><div class="muted small">Total jobs</div></div></div></div>
+      ${catEntries.map(([c,n],i)=>`<div class="small" style="margin:7px 0"><span style="color:${["#1455d9","#ed9342","#24a6a0","#94a3b8"][i]}">●</span> ${esc(c)} <b>${DB.jobs.length?Math.round(n/DB.jobs.length*100):0}%</b></div>`).join("")||'<p class="muted small">No jobs yet</p>'}</div>
+    <div class="card"><h3 class="card-title">Jobs by District</h3><div class="card-sub">Top districts by volume</div>
+      ${distEntries.map(([d,n],i)=>`<div style="margin:15px 0"><div class="row small"><span class="grow">${esc(d)}</span><b>${n}</b></div><div style="height:8px;background:#eef4fb;border-radius:99px;margin-top:6px"><div style="height:100%;width:${n/distMax*100}%;border-radius:99px;background:${i===0?"#805ad5":"#ed9342"}"></div></div></div>`).join("")||'<p class="muted small">No jobs yet</p>'}</div>
+  </div>
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:13px;margin-top:13px" class="admin-dash-grid">
+    <div class="card"><div class="cardhead"><h3 class="card-title">Recent Jobs</h3><a href="#/jobs" style="color:#1455d9;font-weight:800">View all jobs →</a></div>
+      <div class="tablewrap"><table><thead><tr><th>Job ID</th><th>Service</th><th>Provider</th><th>District</th><th>Value</th><th>Status</th></tr></thead><tbody>
+      ${DB.jobs.slice(0,5).map(j=>{const p=DB.providers.find(x=>String(x.id)===String(j.provider_id));return `<tr><td><b>${esc(j.job_code||"")}</b></td><td>${esc(j.title||j.work_description||"")}</td><td>${esc(p?.name||"—")}</td><td>${esc(j.district||j.city||"")}</td><td>${rs(j.price)}</td><td>${statusPill(jobStatusLabel(j))}</td></tr>`}).join("")||'<tr><td colspan="6">No jobs yet</td></tr>'}
+      </tbody></table></div></div>
+    <div class="card"><div class="cardhead"><h3 class="card-title">Top Providers</h3><span class="muted small">This week</span></div>
+      ${top.map((p,i)=>`<div class="row" style="padding:13px 0;border-bottom:1px solid #eef2f7"><b style="color:#8aa7d7">0${i+1}</b><div class="grow"><b>${esc(p.name)}</b><div class="muted small">${esc(p.work_type||"")}</div></div><span class="status s-amber">★ ${Number(p.rating||0).toFixed(1)}</span><b>${p.completed_jobs||0} jobs</b></div>`).join("")||'<p class="muted">No providers yet</p>'}</div>
+  </div>
+  <style>@media(max-width:1100px){.admin-dash-grid{grid-template-columns:1fr!important}}</style>`);
+  autoRefresh(viewDashboard);
+}
+let adminJobTab="All";
+async function viewJobs(){
+  if(!guard("admin"))return;await loadAll();
+  const q=(window._jobQ||"").toLowerCase();
+  let jobs=[...DB.jobs].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  if(adminJobTab!=="All")jobs=jobs.filter(j=>jobStatusLabel(j)===adminJobTab);
+  if(q)jobs=jobs.filter(j=>JSON.stringify(j).toLowerCase().includes(q));
+  $("#app").innerHTML=shell("jobs","Jobs","",`
+  ${pageHead("ADMIN WORKSPACE / JOBS","Jobs","Manage incoming assignments and monitor job progress.",`<a class="primary" href="#/jobs/new">＋ New Job</a>`)}
+  <div class="card">
+    <div class="cardhead"><div class="tabs">${["All","Pending","Active","Completed"].map(t=>`<button class="tab ${adminJobTab===t?"active":""}" onclick="adminJobTab='${t}';viewJobs()">${t}</button>`).join("")}</div>
+    <input placeholder="⌕ Search by job, customer or provider" value="${esc(window._jobQ||"")}" oninput="window._jobQ=this.value;clearTimeout(window._jt);window._jt=setTimeout(viewJobs,350)" style="min-width:260px"></div>
+    <div class="tablewrap"><table><thead><tr><th>Code</th><th>Work</th><th>Customer</th><th>Provider</th><th>City</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    ${jobs.map(j=>{const p=DB.providers.find(x=>String(x.id)===String(j.provider_id));return `<tr><td><b>${esc(j.job_code||"")}</b></td><td>${esc(j.title||j.work_description||"")}</td><td>${esc(j.customer_name||"")}</td><td><strong>${esc(p?.name||"—")}</strong></td><td>${esc(j.city||j.district||"")}</td><td>${rs(j.price)}</td><td>${statusPill(jobStatusLabel(j))}</td>
+    <td>${jobStatusLabel(j)!=="Completed"?`<button class="successbtn" onclick="adminCompleteJob('${j.id}')">Complete</button>`:`<span class="muted small">Done</span>`}</td></tr>`}).join("")||'<tr><td colspan="8">No matching jobs found.</td></tr>'}
+    </tbody></table></div>
+    <div class="tablefoot"><span>Showing ${jobs.length} jobs</span><button class="primary">1</button></div>
+  </div>`);
+}
+async function adminCompleteJob(id){const job=DB.jobs.find(j=>String(j.id)===String(id));if(!job||!confirm("Mark this job completed?"))return;await completeJob(job);await loadAll();viewJobs()}
+async function viewNewJob(){
+  if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  $("#app").innerHTML=shell("jobs","New Job","",`
+  ${pageHead("ADMIN WORKSPACE / JOBS","New Job","Capture job details and assign a provider.")}
+  <div style="display:grid;grid-template-columns:2.4fr 1fr;gap:13px;align-items:start" class="admin-dash-grid">
+    <div class="card"><h3 class="card-title">Job information</h3><div class="card-sub">Enter the customer and service details.</div>
+      <div class="fields">
+        <div class="field"><label>Customer name</label><input id="nj-name" placeholder="e.g. Nimal Perera"></div>
+        <div class="field"><label>Customer phone</label><input id="nj-phone" placeholder="+94 77 123 4567"></div>
+        <div class="field full"><label>Work description</label><textarea id="nj-work" placeholder="Describe the service requested and any access notes."></textarea></div>
+        <div class="field"><label>District</label><select id="nj-district" onchange="njCities()"><option value="">Select district</option>${DISTRICTS.map(d=>`<option>${esc(d)}</option>`).join("")}</select></div>
+        <div class="field"><label>City</label><select id="nj-city"><option value="">Select city</option></select></div>
+        <div class="field"><label>Price (LKR)</label><input id="nj-price" type="number" placeholder="Rs. 0.00"></div>
+        <div class="field"><label>Assign provider</label><select id="nj-provider"><option value="">Select provider</option>${DB.providers.map(p=>`<option value="${p.id}">${esc(p.name)} — ${esc(p.work_type||"")} (${esc(p.city||"")})</option>`).join("")}</select></div>
+      </div><div id="nj-err"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><a class="secondary" href="#/jobs">Cancel</a><button class="primary" id="nj-btn">Submit Job</button></div>
+    </div>
+    <div class="card"><h3 class="card-title">Assignment checklist</h3>
+      <div class="checklist">${["Confirm the customer's contact number.","Match the provider to the service area.","Confirm the price with the customer."].map((t,i)=>`<div style="display:flex;gap:12px"><span style="width:24px;height:24px;border-radius:7px;background:#e8f0fe;color:#1455d9;display:grid;place-items:center;font-weight:850;flex:none">${i+1}</span><span>${t}</span></div>`).join("")}</div>
+    </div>
+  </div>`);
+  window.njCities=()=>{const d=$("#nj-district").value;$("#nj-city").innerHTML='<option value="">Select city</option>'+(CITIES[d]||[]).map(c=>`<option>${esc(c)}</option>`).join("")};
+  $("#nj-btn").onclick=async()=>{
+    const name=$("#nj-name").value.trim(),phone=$("#nj-phone").value.trim(),work=$("#nj-work").value.trim();
+    const err=m=>{$("#nj-err").innerHTML=`<div class="err">${esc(m)}</div>`};
+    if(!name||!phone||!work)return err("Customer name, phone and work description are required.");
+    const providerId=$("#nj-provider").value||null;
+    const code="JOB-"+(1001+DB.jobs.length);
+    $("#nj-btn").disabled=true;
+    const r=await sb.from("jobs").insert({job_code:code,customer_name:name,customer_phone:phone,title:work,work_description:work,
+      district:$("#nj-district").value,city:$("#nj-city").value,price:Number($("#nj-price").value||0),
+      provider_id:providerId,status:providerId?"in_progress":"new"}).select().single();
+    if(r.error){$("#nj-btn").disabled=false;return err(r.error.message)}
+    if(providerId)await sb.from("providers").update({qr_status:"ACTIVE"}).eq("id",providerId);
+    toast("Job created ✓","ok-t");location.hash="#/jobs";route()};
+}
+async function viewProviders(){
+  if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  const q=(window._provQ||"").toLowerCase();
+  let rows=DB.providers.filter(p=>JSON.stringify(p).toLowerCase().includes(q));
+  $("#app").innerHTML=shell("providers","Providers","",`
+  ${pageHead("ADMIN WORKSPACE / PROVIDERS","Providers","Manage provider profiles, service coverage and QR availability.",`<a class="primary" href="#/providers/new">＋ Add Provider</a>`)}
+  <div class="card">
+    <div class="cardhead"><input placeholder="⌕ Search by name, category or city" value="${esc(window._provQ||"")}" oninput="window._provQ=this.value;clearTimeout(window._pt);window._pt=setTimeout(viewProviders,350)" style="min-width:280px">
+    <div style="display:flex;gap:9px"><span class="status s-grey" style="font-size:12px;padding:9px 13px">All categories⌄</span><span class="status s-grey" style="font-size:12px;padding:9px 13px">All statuses⌄</span></div></div>
+    <div class="tablewrap"><table><thead><tr><th>Provider</th><th>Category</th><th>District / City</th><th>Rating</th><th>Jobs</th><th>Status</th><th>QR status</th><th>Actions</th></tr></thead><tbody>
+    ${rows.map(p=>`<tr><td><div style="display:flex;align-items:center;gap:9px">${avatarHTML(p)}<strong>${esc(p.name)}</strong></div></td>
+      <td>${esc(p.work_type||"")}</td><td>${esc(p.district||"")} / ${esc(p.city||"")}</td><td>★ ${Number(p.rating||0).toFixed(1)}</td><td>${p.completed_jobs||0}</td>
+      <td>${statusPill(p.confirmed?"Verified":"Pending")}</td><td>${statusPill(String(p.qr_status||"").toUpperCase()==="ACTIVE"?"QR Active":"QR Inactive")}</td>
+      <td><a class="viewbtn" href="#/providers/${p.id}">View →</a></td></tr>`).join("")||'<tr><td colspan="8">No matching providers found.</td></tr>'}
+    </tbody></table></div>
+    <div class="tablefoot"><span>Showing ${rows.length} providers</span><button class="primary">1</button></div>
+  </div>`);
+}
+async function viewProviderProfile(id){
+  if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  const p=DB.providers.find(x=>String(x.id)===String(id));
+  if(!p){$("#app").innerHTML=shell("providers","Provider Profile","",'<div class="card">Provider not found.</div>');return}
+  const jobs=DB.jobs.filter(j=>String(j.provider_id)===String(p.id));
+  const revs=DB.reviews.filter(r=>String(r.provider_id)===String(p.id));
+  const earnings=jobs.filter(j=>String(j.status).toLowerCase()==="completed").reduce((a,j)=>a+Number(j.price||0),0);
+  const qrUrl=location.origin+location.pathname+"#/review/"+(p.qr_token||"");
+  $("#app").innerHTML=shell("providers","Provider Profile","",`
+  ${pageHead("ADMIN WORKSPACE / PROVIDERS","Provider Profile","Review provider performance, activity and QR availability.")}
+  <div class="card" style="display:flex;align-items:center;gap:16px;margin-bottom:13px">${avatarHTML(p,"lg")}
+    <div class="grow"><h2 style="margin:0;font-size:24px">${esc(p.name)}</h2>
+    <div class="muted">${esc(p.work_type||"")} · ${esc(p.city||"")}, ${esc(p.district||"")} · ${esc(p.phone||"")}</div></div>
+    ${statusPill(p.confirmed?"✓ Verified":"Pending")}</div>
+  <div class="stats">
+    <div class="card stat"><div class="stat-label">Rating</div><div class="stat-value">${Number(p.rating||0).toFixed(1)} / 5</div><div class="muted small">${revs.length} customer reviews</div></div>
+    <div class="card stat"><div class="stat-label">Jobs completed</div><div class="stat-value">${p.completed_jobs||0}</div><div class="muted small">${jobs.filter(j=>jobStatusLabel(j)==="Active").length} jobs active</div></div>
+    <div class="card stat"><div class="stat-label">Provider earnings</div><div class="stat-value">${rs(earnings)}</div><div class="muted small">Completed jobs</div></div>
+    <div class="card stat"><div class="stat-label">Commission due</div><div class="stat-value">${rs(p.commission_due)}</div><div class="muted small">Grace ${settings().grace_period_days} days</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:13px;align-items:start" class="admin-dash-grid">
+    <div style="display:grid;gap:13px">
+      <div class="card"><h3 class="card-title">Recent jobs</h3>
+      ${jobs.slice(0,5).map(j=>`<div class="row" style="padding:13px 0;border-bottom:1px solid #eef2f7"><div class="grow"><b>${esc(j.title||j.work_description||"Job")}</b><div class="muted small">${esc(j.job_code||"")}</div></div>${statusPill(jobStatusLabel(j))}</div>`).join("")||'<p class="muted">No jobs yet</p>'}</div>
+      <div class="card"><h3 class="card-title">Recent reviews</h3>
+      ${revs.slice(0,5).map(r=>`<div style="padding:13px 0;border-bottom:1px solid #eef2f7"><div class="row"><b class="grow">${esc(r.customer_name||"Customer")}</b><span class="status s-amber">★ ${Number(r.rating||0).toFixed(1)}</span></div><p class="muted" style="margin:6px 0 0">${esc(r.comment||"")}</p></div>`).join("")||'<p class="muted">No reviews yet</p>'}</div>
+    </div>
+    <div class="card" style="text-align:center"><h3 class="card-title" style="text-align:left">Provider QR</h3>
+      <div class="card-sub" style="text-align:left">Customers can scan this code to see ${esc(p.name)}'s profile.</div>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrUrl)}" alt="Provider QR" style="width:210px;height:210px">
+      <div style="margin:12px 0">${statusPill(String(p.qr_status||"").toUpperCase()==="ACTIVE"?"● QR Active":"QR Inactive")}</div>
+      <b>Profile visibility</b><p class="muted small">The QR code is visible to customers.</p>
+      <button class="successbtn" style="width:100%;padding:12px;margin-top:10px" onclick="toggleQR('${p.id}')">Activate QR</button>
+      <button class="danger" style="width:100%;padding:12px;margin-top:10px" onclick="toggleQR('${p.id}')">Deactivate QR</button>
+      <p class="muted small" style="margin-top:12px">Deactivating hides the public QR profile until it is activated again.</p>
+    </div>
+  </div>
+  <style>@media(max-width:1100px){.admin-dash-grid{grid-template-columns:1fr!important}}</style>`);
+}
+async function viewCustomers(){
+  if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  const q=(window._custQ||"").toLowerCase();
+  let rows=DB.customers.filter(c=>JSON.stringify(c).toLowerCase().includes(q));
+  $("#app").innerHTML=shell("customers","Customers","",`
+  ${pageHead("ADMIN WORKSPACE / CUSTOMERS","Customers","Find customer records and view their job history at a glance.")}
+  <div class="card"><div class="cardhead"><h3 class="card-title">Customer directory</h3>
+    <input placeholder="⌕ Search name, phone or city" value="${esc(window._custQ||"")}" oninput="window._custQ=this.value;clearTimeout(window._ct);window._ct=setTimeout(viewCustomers,350)" style="min-width:260px"></div>
+    <div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Total jobs</th><th>Last job</th><th>City</th></tr></thead><tbody>
+    ${rows.map(c=>{const cj=DB.jobs.filter(j=>j.customer_phone===c.phone);const last=cj[0];return `<tr><td><strong style="color:#1455d9">${esc(c.name||"")}</strong></td><td>${esc(c.phone||"")}</td><td>${c.total_jobs||cj.length||0}</td><td>${last?fmtDate(last.created_at)+" · "+esc(last.title||last.work_description||""):"—"}</td><td>${esc(c.city||last?.city||"")}</td></tr>`}).join("")||'<tr><td colspan="5">No customers found.</td></tr>'}
+    </tbody></table></div>
+    <div class="tablefoot"><span>Showing ${rows.length} customers</span><button class="primary">1</button></div>
+  </div>`);
+}
+async function viewCommission(){
+  if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
   const due=DB.providers.reduce((a,p)=>a+Number(p.commission_due||0),0);
   const paid=DB.providers.reduce((a,p)=>a+Number(p.commission_paid_total||0),0);
-  $("#app").innerHTML=shell("commission","Commission","Provider commission tracking",`
-  <div class="grid kpis" style="margin-bottom:16px">
-    <div class="card kpi yellow"><div class="ico">💰</div><div class="num" style="font-size:24px">${rs(due)}</div><div class="lbl">Total Receivable</div></div>
-    <div class="card kpi"><div class="ico">✅</div><div class="num" style="font-size:24px">${rs(paid)}</div><div class="lbl">Total Paid</div></div>
+  $("#app").innerHTML=shell("commission","Commission","",`
+  ${pageHead("ADMIN WORKSPACE / COMMISSION","Commission","Track provider balances, due dates and recorded payments.")}
+  <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card stat"><div class="stat-label">Total receivable</div><div class="stat-value">${rs(due+paid)}</div><div class="muted small">All provider commissions this cycle</div></div>
+    <div class="card stat"><div class="stat-label">Total paid</div><div class="stat-value">${rs(paid)}</div><div class="muted small">Payments recorded this cycle</div></div>
+    <div class="card stat"><div class="stat-label">Outstanding</div><div class="stat-value">${rs(due)}</div><div class="muted small">Remaining provider balances</div></div>
   </div>
-  <div class="card"><h3 style="margin-bottom:14px">Providers</h3>
-  <div class="table-wrap"><table><thead><tr><th>Provider</th><th>Jobs</th><th>Due</th><th>Grace</th><th></th></tr></thead><tbody>
-  ${DB.providers.map(p=>{const g=graceInfo(p);return `<tr><td><b>${esc(p.name)}</b></td><td>${p.completed_jobs||0}</td>
-    <td><b>${rs(p.commission_due)}</b></td><td><span class="badge ${g.cls}">${g.label}</span></td>
-    <td>${Number(p.commission_due)?`<button class="btn btn-green btn-sm" onclick="markPaid('${p.id}')">Mark Paid</button>`:""}</td></tr>`}).join("")}
-  </tbody></table></div></div>`)}
-function markPaid(id){const p=providerById(id);
-  confirmModal("Mark commission paid?",`Mark <b>${rs(p.commission_due)}</b> from ${esc(p.name)} as paid?`,async()=>{
-  const r=await sb.from("providers").update({commission_due:0,grace_period_start:null,
-    commission_paid_total:Number(p.commission_paid_total||0)+Number(p.commission_due||0)}).eq("id",id);
-  if(r.error)return toast(r.error.message,"err-t");toast("Commission marked paid ✓","ok-t");route()})}
-async function viewReviews(){if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
-  const avg=DB.reviews.length?(DB.reviews.reduce((a,r)=>a+Number(r.rating||0),0)/DB.reviews.length).toFixed(1):"0.0";
-  $("#app").innerHTML=shell("reviews","Reviews","Customer reviews from QR codes",`
-  <div class="grid kpis" style="margin-bottom:16px">
-    <div class="card kpi"><div class="ico">⭐</div><div class="num">${DB.reviews.length}</div><div class="lbl">Total Reviews</div></div>
-    <div class="card kpi"><div class="ico">🌟</div><div class="num">${avg}</div><div class="lbl">Average Rating</div></div>
+  <div class="card"><div class="cardhead"><h3 class="card-title">Provider balances</h3><span class="status s-blue" style="font-size:12px;padding:8px 13px">Grace period: ${settings().grace_period_days} days</span></div>
+    <div class="tablewrap"><table><thead><tr><th>Provider</th><th>Jobs</th><th>Commission due</th><th>Due date</th><th>Grace days</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    ${DB.providers.map(p=>{const g=graceInfo(p);const overdue=String(g.label).toLowerCase().includes("overdue");return `<tr><td><strong>${esc(p.name)}</strong></td><td>${p.completed_jobs||0}</td><td>${rs(p.commission_due)}</td>
+      <td>${p.grace_period_start?fmtDate(new Date(new Date(p.grace_period_start).getTime()+settings().grace_period_days*864e5)):"—"}</td><td>${settings().grace_period_days} days</td>
+      <td>${statusPill(Number(p.commission_due)?(overdue?"Overdue":"Due"):"Paid")}</td>
+      <td>${Number(p.commission_due)?`<button class="successbtn" onclick="markPaid('${p.id}')">Mark Paid</button>`:'<span class="muted small">Payment recorded</span>'}</td></tr>`}).join("")||'<tr><td colspan="7">No providers yet</td></tr>'}
+    </tbody></table></div>
+    <p class="muted small" style="margin-top:14px">Grace days are set in Admin Settings.</p>
+  </div>`);
+}
+async function viewReviews(){
+  if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  const avg=DB.reviews.length?(DB.reviews.reduce((a,r)=>a+Number(r.rating||0),0)/DB.reviews.length):0;
+  const dist=[5,4,3,2,1].map(n=>DB.reviews.filter(r=>Math.round(Number(r.rating))===n).length);
+  $("#app").innerHTML=shell("reviews","Reviews","",`
+  ${pageHead("ADMIN WORKSPACE / REVIEWS","Reviews","Monitor customer feedback and moderate marketplace reviews.")}
+  <div class="card" style="display:grid;grid-template-columns:1fr 1.6fr;gap:30px;margin-bottom:13px">
+    <div><h3 class="card-title">Marketplace rating</h3><div style="font-size:52px;font-weight:850;margin:10px 0 2px">${avg.toFixed(1)}</div>
+    <div style="color:#ed9342;font-size:19px">${"★".repeat(Math.round(avg))}${"☆".repeat(5-Math.round(avg))}</div>
+    <div class="muted small" style="margin-top:6px">${DB.reviews.length.toLocaleString()} total reviews</div></div>
+    <div><h3 class="card-title">Rating distribution</h3>
+    ${dist.map((n,i)=>{const star=5-i,pct=DB.reviews.length?Math.round(n/DB.reviews.length*100):0;return `<div style="display:grid;grid-template-columns:34px 1fr 54px 44px;gap:12px;align-items:center;margin:13px 0"><span>${star}★</span><div style="height:9px;background:#eef4fb;border-radius:99px"><div style="height:100%;width:${pct}%;border-radius:99px;background:${star<3?"#c13b43":"#1455d9"}"></div></div><span>${n}</span><span class="muted">${pct}%</span></div>`}).join("")}
+    </div>
   </div>
-  ${DB.reviews.map(r=>`<div class="card review-card ${Number(r.rating)<3?"review-low":""}" style="margin-bottom:12px">
-    <div class="row wrap"><b class="grow">${esc(r.customer_name||"Customer")}</b>${starsHTML(r.rating)}
-    <span class="badge ${r.approved?"b-green":"b-pending"}">${r.approved?"Approved":"Pending"}</span></div>
-    <p class="muted" style="margin-top:6px">${esc(r.provider_name||"")} · ${fmtDate(r.created_at)}</p>
-    <p style="margin-top:8px">${esc(r.comment||"")}</p>
-    <button class="btn ${r.approved?"btn-ghost":"btn-green"} btn-sm" style="margin-top:10px" onclick="toggleReview('${r.id}',${r.approved?"false":"true"})">${r.approved?"Revoke":"Approve"}</button>
-  </div>`).join("")||'<div class="card empty"><div class="big">⭐</div>No reviews yet.</div>'}`)}
-async function toggleReview(id,val){const r=await sb.from("reviews").update({approved:val}).eq("id",id);
-  if(r.error)return toast(r.error.message,"err-t");toast(val?"Review approved ✓":"Review revoked","ok-t");route()}
-async function viewSettings(){if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+  <div class="cardhead"><h3 class="card-title" style="font-size:17px">Recent reviews</h3><span class="status s-red" style="font-size:12px;padding:8px 13px">Below 3 stars flagged</span></div>
+  ${DB.reviews.map(r=>`<div class="card review-card ${Number(r.rating)<3?"flagged":""}" style="margin-bottom:11px;${Number(r.rating)<3?"background:#fff5f5;border-color:#f3c2c6":""}">
+    <div class="row"><div class="grow"><strong>${esc(r.customer_name||"Customer")}</strong>
+    <div class="muted small">${esc(r.provider_name||"")} · ${fmtDate(r.created_at)}</div></div>
+    <span class="status ${Number(r.rating)<3?"s-red":"s-green"}">★ ${Number(r.rating||0).toFixed(1)}${Number(r.rating)<3?" · Low rating":""}</span></div>
+    <p style="margin:10px 0">${esc(r.comment||"")}</p>
+    <div style="display:flex;gap:9px;justify-content:flex-end">
+      <button class="secondary" onclick="toggleReview('${r.id}',true)">Approve</button>
+      <button class="danger" onclick="toggleReview('${r.id}',false)">Revoke</button></div>
+  </div>`).join("")||'<div class="card">No reviews yet.</div>'}`);
+}
+async function viewSettings(){
+  if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
   const st=settings();
-  $("#app").innerHTML=shell("settings","Settings","System settings",`
-  <div class="card" style="max-width:640px"><h3 style="margin-bottom:16px">⚙️ Commission & QR</h3>
-    <div class="field"><label>Free Jobs</label><input id="st-free" type="number" value="${st.free_jobs??5}"></div>
-    <div class="field"><label>Commission %</label><input id="st-pct" type="number" value="${st.commission_percent??10}"></div>
-    <div class="field"><label>Grace Period Days</label><input id="st-grace" type="number" value="${st.grace_period_days??3}"></div>
-    <div class="field"><label>Default QR Message</label><textarea id="st-qr" rows="2">${esc(st.qr_message||"")}</textarea></div>
-    <button class="btn btn-blue btn-block" id="st-save" style="padding:14px">Save Settings</button>
-    <button class="btn btn-red btn-block" style="padding:14px;margin-top:12px" onclick="logout()">🚪 Log Out</button></div>`);
+  $("#app").innerHTML=shell("settings","Settings","",`
+  ${pageHead("ADMIN WORKSPACE / SETTINGS","Settings","Set marketplace defaults and manage your admin session.")}
+  <div style="display:grid;grid-template-columns:2.4fr 1fr;gap:13px;align-items:start" class="admin-dash-grid">
+    <div class="card"><h3 class="card-title">Marketplace defaults</h3><div class="card-sub">These settings apply to provider accounts across the marketplace.</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:13px">
+        <div class="field"><label>Free jobs</label><input id="st-free" type="number" value="${st.free_jobs??5}"><small>Jobs before commission applies</small></div>
+        <div class="field"><label>Commission rate (%)</label><input id="st-pct" type="number" value="${st.commission_percent??10}"><small>Applies after the free jobs</small></div>
+        <div class="field"><label>Grace days</label><input id="st-grace" type="number" value="${st.grace_period_days??3}"><small>Days after the payment due date</small></div>
+      </div>
+      <div class="field" style="margin-top:18px"><label>QR profile message</label><small>Message shown to customers</small>
+      <textarea id="st-qr" rows="3">${esc(st.qr_message||"Scan to view my profile and request a service.")}</textarea>
+      <small>Shown to customers when they open a provider's QR profile.</small></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="primary" id="st-save">Save Changes</button></div>
+    </div>
+    <div class="card"><h3 class="card-title">Admin session</h3>
+      <p class="muted">You're signed in as Administrator.<br>Log out to end this session on this device.</p>
+      <button class="danger" onclick="logout()">Log Out</button></div>
+  </div>
+  <style>@media(max-width:1100px){.admin-dash-grid{grid-template-columns:1fr!important}}</style>`);
   $("#st-save").onclick=async()=>{const r=await sb.from("system_settings").update({
     free_jobs:Number($("#st-free").value),commission_percent:Number($("#st-pct").value),
     grace_period_days:Number($("#st-grace").value),qr_message:$("#st-qr").value.trim()}).eq("id",1);
-    if(r.error)return toast(r.error.message,"err-t");toast("Settings saved ✓","ok-t");route()}}
-
-
-async function viewAddProvider(){if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
+    if(r.error)return toast(r.error.message,"err-t");toast("Settings saved ✓","ok-t");route()};
+}
+async function viewAddProvider(){
+  if(!guard("admin"))return;await loadAll();clearInterval(refreshTimer);
   const cats=DB.services.map(x=>x.name);
-  $("#app").innerHTML=shell("providers","Add Provider","Create a provider account",`
-  <div class="card" style="max-width:640px"><h3 style="margin-bottom:16px">➕ New Provider</h3>
-    <div class="field"><label>Full Name</label><input id="ap-name"></div>
-    <div class="field"><label>Phone / WhatsApp</label><input id="ap-phone"></div>
-    <div class="field"><label>Category</label><select id="ap-cat">${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>
-    <div class="field"><label>District</label><input id="ap-district"></div>
-    <div class="field"><label>City</label><input id="ap-city"></div>
-    <div class="field"><label>Service Areas (comma separated, max 5)</label><input id="ap-areas"></div>
-    <div class="field">${photoUploadHTML("","")}</div>
-    <div class="field"><label>Login Email</label><input id="ap-email" type="email"></div>
-    <div class="field"><label>Login Password</label><input id="ap-pass" type="text"></div>
+  $("#app").innerHTML=shell("providers","Add Provider","",`
+  ${pageHead("ADMIN WORKSPACE / PROVIDERS","Add Provider","Create a provider account and set up their service profile.")}
+  <div class="card"><h3 class="card-title">Provider details</h3><div class="card-sub">Service profile and sign-in details</div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:22px;align-items:start" class="admin-dash-grid">
+      <div class="fields">
+        <div class="field"><label>Name</label><input id="ap-name" placeholder="e.g. Kasun Perera"></div>
+        <div class="field"><label>Phone</label><input id="ap-phone" placeholder="+94 77 123 4567"></div>
+        <div class="field"><label>Category</label><select id="ap-cat"><option value="">Select a category</option>${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>
+        <div class="field"><label>District / City</label><select id="ap-district"><option value="">Select district and city</option>${DISTRICTS.map(d=>`<option>${esc(d)}</option>`).join("")}</select></div>
+        <div class="field"><label>City</label><input id="ap-city" placeholder="e.g. Dehiwala"></div>
+        <div class="field"><label>Service areas</label><input id="ap-areas" placeholder="e.g. Dehiwala, Mount Lavinia"></div>
+        <div class="field"><label>Email</label><input id="ap-email" type="email" placeholder="name@example.com"></div>
+        <div class="field"><label>Password</label><input id="ap-pass" type="text" placeholder="Enter a temporary password"></div>
+      </div>
+      <div style="border:2px dashed #cfe0f5;background:#f7fbff;border-radius:14px;padding:34px 18px;text-align:center">
+        <div style="font-size:24px;color:#1455d9">⬆</div><b>Drop a profile photo here</b>
+        <div class="muted small" style="margin:7px 0 14px">JPG or PNG · up to 5 MB</div>
+        ${photoUploadHTML("","")}
+      </div>
+    </div>
     <div id="ap-err"></div>
-    <button class="btn btn-blue btn-block" id="ap-btn" style="padding:14px">CREATE PROVIDER</button></div>`);
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px"><a class="secondary" href="#/providers">Cancel</a><button class="primary" id="ap-btn">Add Provider</button></div>
+  </div>
+  <style>@media(max-width:1100px){.admin-dash-grid{grid-template-columns:1fr!important}}</style>`);
   bindPhotoUpload("");
   $("#ap-btn").onclick=async()=>{
     const err=m=>{$("#ap-err").innerHTML=`<div class="err">${esc(m)}</div>`};
@@ -1490,120 +1561,13 @@ async function viewAddProvider(){if(!guard("admin"))return;await loadAll();clear
     if(DB.providers.some(x=>String(x.email||"").toLowerCase()===email))return err("This email is already used.");
     $("#ap-btn").disabled=true;
     const r=await sb.from("providers").insert({name,full_name:name,phone:$("#ap-phone").value.trim(),
-      work_type:$("#ap-cat").value,district:$("#ap-district").value.trim(),city:$("#ap-city").value.trim(),
+      work_type:$("#ap-cat").value,district:$("#ap-district").value,city:$("#ap-city").value.trim(),
       service_areas:$("#ap-areas").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,5),
       photo_url:_photoData,email,password_hash:await sha256(pass),status:"active",is_active:true,confirmed:true}).select().single();
     if(r.error){$("#ap-btn").disabled=false;return err(r.error.message)}
-    toast("Provider created ✓","ok-t");location.hash="#/providers/"+r.data.id;route()};}
-
-
-function providerChartHTML(jobs,p,earnings){
-  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d});
-  const vals=days.map(d=>jobs.filter(j=>String(j.status).toLowerCase()==="completed"&&new Date(j.completed_at||j.created_at).toDateString()===d.toDateString()).reduce((a,j)=>a+Number(j.price||0),0));
-  const max=Math.max(...vals,1);
-  const prev=jobs.filter(j=>{const t=new Date(j.completed_at||j.created_at);return String(j.status).toLowerCase()==="completed"&&Date.now()-t>7*864e5&&Date.now()-t<=14*864e5}).reduce((a,j)=>a+Number(j.price||0),0);
-  const cur=vals.reduce((a,b)=>a+b,0);
-  const growth=prev?Math.round((cur-prev)/prev*100):(cur?100:0);
-  return `<div class="card" style="margin-top:16px">
-    <div class="row"><h3 class="grow">📈 Your Earnings</h3><span class="badge ${growth>=0?"b-green":"b-red"}">${growth>=0?"↑":"↓"} ${Math.abs(growth)}%</span></div>
-    <div style="font-size:30px;font-weight:800;margin:8px 0 2px">${rs(earnings)}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px">
-      <div style="background:linear-gradient(135deg,#1e6bff,#00b4ff);color:#fff;border-radius:16px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:900">${rs(earnings)}</div><div class="small">Total Earnings</div></div>
-      <div style="background:linear-gradient(135deg,#ff9800,#ffc107);color:#fff;border-radius:16px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:900">${Number(p.rating||0).toFixed(1)} ★</div><div class="small">Rating</div></div>
-      <div style="background:linear-gradient(135deg,#12b76a,#00c853);color:#fff;border-radius:16px;padding:14px;text-align:center"><div style="font-size:22px;font-weight:900">${p.completed_jobs||0}</div><div class="small">Jobs Done</div></div>
-    </div>
-    <div style="display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:18px">
-    ${vals.map((v,i)=>`<div style="flex:1;text-align:center">
-      <div class="small" style="font-weight:700">${v?Math.round(v/100)/10+"k":""}</div>
-      <div style="height:${Math.max(6,v/max*82)}px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#00c2ff,#1e6bff);margin:5px 0"></div>
-      <div class="muted" style="font-size:11px">${days[i].toLocaleDateString("en",{weekday:"narrow"})}</div></div>`).join("")}
-    </div></div>`}
-
-
-function providerInsightsHTML(jobs,p,earnings){
-  const done=jobs.filter(j=>String(j.status).toLowerCase()==="completed").length;
-  const active=jobs.filter(j=>String(j.status).toLowerCase()==="in_progress").length;
-  const pend=jobs.filter(j=>String(j.status).toLowerCase()==="new").length;
-  const tot=Math.max(done+active+pend,1);
-  const rating=Number(p.rating||0), freeLeft=Math.max(0,Number(settings().free_jobs)-(p.completed_jobs||0));
-  const donut=(v,c)=>`conic-gradient(${c} ${v/tot*360}deg,#e3edfd 0)`;
-  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
-    <div class="card" style="text-align:center;margin:0"><h3>⭐ Rating</h3>
-      <div style="width:104px;height:104px;border-radius:50%;margin:14px auto;background:conic-gradient(#ffc107 ${rating/5*360}deg,#e3edfd 0);display:flex;align-items:center;justify-content:center">
-      <div style="width:78px;height:78px;border-radius:50%;background:#fff;color:#10233f;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:22px">${rating.toFixed(1)}</b><span class="small">/ 5 ★</span></div></div>
-      <div class="muted small">${rating>=4.5?"Excellent service 🌟":rating>=3.5?"Good service 👍":rating>0?"Keep improving 💪":"No reviews yet"}</div></div>
-    <div class="card" style="text-align:center;margin:0"><h3>🧾 Jobs</h3>
-      <div style="width:104px;height:104px;border-radius:50%;margin:14px auto;background:${donut(done,"#12b76a")};display:flex;align-items:center;justify-content:center">
-      <div style="width:78px;height:78px;border-radius:50%;background:#fff;color:#10233f;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:22px">${done}</b><span class="small">Completed</span></div></div>
-      <div class="muted small">Active ${active} · Pending ${pend}</div></div>
-    <div class="card" style="margin:0"><h3>🎁 Free Jobs</h3>
-      <div style="font-size:28px;font-weight:900;margin:10px 0">${freeLeft} <span class="small muted">/ ${settings().free_jobs} left</span></div>
-      <div class="progress"><i style="width:${freeLeft/Number(settings().free_jobs)*100}%"></i></div>
-      <div class="muted small" style="margin-top:8px">${freeLeft?"No commission on these jobs":"Commission "+settings().commission_percent+"% applies now"}</div></div>
-    <div class="card" style="margin:0"><h3>💰 Commission</h3>
-      <div style="font-size:28px;font-weight:900;margin:10px 0">${rs(p.commission_due)}</div>
-      <div class="progress"><i style="width:${Number(p.commission_due)?100:0}%;background:linear-gradient(90deg,#ff9800,#f44336)"></i></div>
-      <div class="muted small" style="margin-top:8px">${Number(p.commission_due)?"Pay within "+settings().grace_period_days+" days":"✅ Nothing to pay"}</div></div>
-  </div>`}
-
-
-async function toggleQR(id){const p=providerById(id);if(!p)return;
-  const next=p.qr_status==="ACTIVE"?"INACTIVE":"ACTIVE";
-  const {error}=await sb.from("providers").update({qr_status:next}).eq("id",id);
-  if(error)return toast(error.message,"err-t");
-  toast("QR "+next+" ✓","ok-t");route()}
-
-
-function newJobBanner(jobs){
-  const seen=JSON.parse(localStorage.getItem("seen_jobs")||"[]");
-  const fresh=jobs.filter(j=>String(j.status).toLowerCase()==="in_progress"&&!seen.includes(j.id));
-  if(!fresh.length)return "";
-  const j=fresh[0];
-  return `<div style="background:linear-gradient(120deg,#12b76a,#00c853);color:#fff;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 16px 32px rgba(18,183,106,.35);animation:fadeUp .5s ease both">
-    <div style="font-size:22px;font-weight:900">🔔 NEW JOB!</div>
-    <div style="margin:6px 0">${esc(j.job_code||"")} - ${esc(j.work_description||j.title||"")}</div>
-    <div>${esc(j.city||"")} - ${rs(j.price)}</div>
-    <div style="display:flex;gap:10px;margin-top:14px">
-      <a class="btn btn-blue" href="#/provider/jobs" onclick="markSeen('${j.id}')">VIEW JOB</a>
-      <a class="btn btn-yellow" href="tel:${esc(j.customer_phone||"")}">📞 CALL CUSTOMER</a>
-    </div></div>`}
-function markSeen(id){const seen=JSON.parse(localStorage.getItem("seen_jobs")||"[]");if(!seen.includes(id))seen.push(id);localStorage.setItem("seen_jobs",JSON.stringify(seen))}
-
-
-function showIntro(){
-  const d=document.createElement("div");d.id="intro";
-  d.innerHTML=`<h1>${"HELP ME".split("").map((c,i)=>`<i style="font-style:normal;display:inline-block;animation:introPop .7s cubic-bezier(.2,1.6,.4,1) ${i*0.08}s both">${c===" "?"&nbsp;":c}</i>`).join("")} <span>${"LK".split("").map((c,i)=>`<i style="font-style:normal;display:inline-block;animation:introPop .7s cubic-bezier(.2,1.6,.4,1) ${(7+i)*0.08}s both">${c}</i>`).join("")}</span></h1><p>FIND • CONNECT • GET HELP</p><div class="bar"><i></i></div>`;
-  document.body.appendChild(d);setTimeout(()=>d.remove(),3100)}
-
-
-let adminJobTab="ALL";
-async function viewJobs(){
-  if(!guard("admin"))return;await loadAll();
-  let jobs=[...DB.jobs].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-  if(adminJobTab!=="ALL")jobs=jobs.filter(j=>String(j.status).toLowerCase()===adminJobTab);
-  const prov=id=>DB.providers.find(x=>String(x.id)===String(id));
-  $("#app").innerHTML=shell("jobs","Jobs","Manage customer jobs and providers",`
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
-    <div><div style="color:#92a0b3;font-size:11px;font-weight:800;letter-spacing:1.2px">JOB MANAGEMENT</div>
-    <h1 style="margin:6px 0 0;font-size:30px;letter-spacing:-.9px">All jobs</h1>
-    <div style="color:#8793a6;margin-top:5px">${DB.jobs.length} job(s) across the network</div></div>
-    <a class="btn" href="#/jobs/new" style="background:#2e6bea;color:#fff">＋ New Job</a></div>
-  <div class="tabs">${[["ALL","All"],["new","Pending"],["in_progress","Active"],["completed","Completed"],["cancelled","Cancelled"]].map(([k,l])=>`<button class="tab ${adminJobTab===k?"on":""}" onclick="adminJobTab='${k}';viewJobs()">${l}</button>`).join("")}</div>
-  <div class="card" style="margin-top:16px;padding:6px 18px">
-  ${jobs.map(j=>{const pr=prov(j.provider_id);return `<div class="row" style="padding:16px 0;border-bottom:1px solid #eef2f7;flex-wrap:wrap;gap:10px">
-    <div class="grow" style="min-width:200px"><b>${esc(j.job_code||"")}</b> · ${esc(j.title||j.work_description||"Job")}
-    <div class="muted small">${esc(j.customer_name||"")} ${esc(j.customer_phone||"")} · ${esc(j.city||j.district||"")}</div>
-    <div class="muted small">Provider: ${pr?esc(pr.name):"Not assigned"}</div></div>
-    <span class="pill">${esc(j.status||"")}</span><b>${rs(j.price)}</b>
-    ${String(j.status).toLowerCase()!=="completed"?`<button class="btn" style="background:#18a875;color:#fff" onclick="adminCompleteJob('${j.id}')">Mark Completed</button>`:`<span class="pill" style="background:#eaf8f1;color:#119365">Completed</span>`}
-  </div>`}).join("")||'<p class="muted" style="padding:18px 0">No jobs in this list.</p>'}
-  </div>`);
+    toast("Provider created ✓","ok-t");location.hash="#/providers/"+r.data.id;route()};
 }
-async function adminCompleteJob(id){
-  const job=DB.jobs.find(j=>String(j.id)===String(id));if(!job)return;
-  if(!confirm("Mark this job completed?"))return;
-  await completeJob(job);await loadAll();viewJobs();
-}
+
 /* ================= ROUTER ================= */
 async function route(){
   if(!window._introShown){showIntro();window._introShown=true}
