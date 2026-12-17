@@ -575,11 +575,9 @@ Profile:p=>`<div class="cover">${hdr('Profile')}</div><div class="card sheetc">$
 
 const digits=v=>String(v||'').replace(/\D/g,'');
 function customers(){const m=new Map();J.forEach(j=>{const key=digits(j.cp)||j.c;if(!m.has(key))m.set(key,{name:j.c,phone:j.cp||'',jobs:0,total:0,latest:j.t});const c=m.get(key);c.jobs++;c.total+=j.price});return[...m.values()]}
-function custList(q){const d=digits(q),t=String(q||'').trim().toLowerCase();const all=customers();const exact=d?all.find(c=>digits(c.phone)==d):null;
+function custList(q){const d=digits(q);if(!d)return'';const exact=customers().find(c=>digits(c.phone)==d);
 if(exact)return`<div class="custfound">✓ Existing customer found — ${esc(exact.name)} · ${esc(exact.phone)} · ${exact.jobs} job${exact.jobs==1?'':'s'} before. Name filled automatically.</div>`;
-const a=all.filter(c=>!t||digits(c.phone).includes(d)||c.name.toLowerCase().includes(t)).slice(0,6);
-if(!a.length)return`<div class="custhint">New customer — this phone number will be saved as the customer key.</div>`;
-return`<div class="custhint">${t?'Matching customers — tap to fill:':'Recent customers — tap to fill, or search by phone number:'}</div>`+a.map(c=>`<button type="button" class="custbtn" data-a="cust:${esc(c.phone)}" data-v="${esc(c.name)}">${ava(c.name,'sm')}<span class="grow"><b>${esc(c.name)}</b><small>📞 ${esc(c.phone)} · ${c.jobs} job${c.jobs==1?'':'s'} · ${rs(c.total)}</small></span>${chip('Use','ok')}</button>`).join('')}
+return d.length>=9?`<div class="custhint">New customer — this phone number will be saved as the customer key.</div>`:''}
 const FL={cat:['Category',()=>CATS],dist:['District',()=>uniq('dist')],city:['City',()=>uniq('city')],av:['Availability',()=>['Available','Busy']]},uniq=k=>[...new Set(P.filter(p=>p.on&&p.verified&&p.status=='Active').map(p=>p[k]))];
 const busy=p=>!!active(p.id),availPill=p=>busy(p)?'<span class="availpill busy"><i></i>Busy · on a job</span>':'<span class="availpill free"><i></i>Available</span>';
 const pcard=(p,x)=>`<div class="pick assigncard ${busy(p)?'isbusy':'isfree'}">${ava(p.name)}<div class="grow"><div class="row"><b>${esc(p.name)} <span class="vcheck">✔</span></b><span class="gold">★ ${p.rate||'New'}</span></div><small>${cic(p)} ${esc(p.cat)} · 📍 ${esc(p.city)}, ${esc(p.dist)} · ${p.done} jobs done</small><div class="chips mt">${availPill(p)}${chip('✔ Verified','ok')}${chip(active(p.id)?'QR active':'QR inactive')}</div>${x}</div></div>`;
