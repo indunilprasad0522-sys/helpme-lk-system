@@ -674,6 +674,27 @@ body{background:linear-gradient(160deg,#eaf3ff,#f5f0ff 55%,#fff7e6)}
 
 #intro h1{font-size:clamp(38px,10vw,64px);font-weight:900;letter-spacing:1px}
 #intro p{color:#ffc107!important;font-weight:800;letter-spacing:2px}
+
+#intro:before{animation:introTile2 3.2s cubic-bezier(.2,.9,.3,1) both!important}
+@keyframes introTile2{0%{opacity:.15;transform:scale(.65)}22%{opacity:1;transform:scale(1)}48%{transform:scale(20);border-radius:48%;opacity:1}62%,100%{transform:scale(26);opacity:0}}
+.sidebar a[href*="logout"],.sidebar .logout{color:#fecaca!important;opacity:1!important}
+
+.wordmark{font-family:Poppins,Inter,sans-serif;font-size:30px;font-weight:900;letter-spacing:.5px;color:#0b3d91;text-align:center;line-height:1.1}
+.wordmark span{color:#ff8a00}
+.sidebar .wordmark{color:#fff;font-size:26px;text-align:left;padding:6px 8px}
+.auth-card .wordmark{margin:0 auto 14px}
+
+/* Provider exactly like Figma mobile frame, even on desktop */
+.provider-layout .sidebar{display:none!important}
+.provider-layout .main{width:100%!important;max-width:430px!important;margin:0 auto!important;padding:16px 16px 122px!important}
+.provider-layout .topbar{background:transparent!important;box-shadow:none!important;border:none!important;padding:8px 2px 14px!important}
+.provider-layout .topbar h1{font-size:24px;color:#041633}
+.provider-layout .app-brand{font-weight:900;color:#0b3d91;letter-spacing:.5px}
+.provider-layout .bottomnav{display:flex!important;position:fixed;left:50%;transform:translateX(-50%);width:min(410px,calc(100vw - 20px));bottom:12px;z-index:99;background:rgba(255,255,255,.95)!important;backdrop-filter:blur(14px);border-radius:999px!important;padding:10px 6px;box-shadow:0 22px 50px rgba(11,61,145,.30)}
+.provider-layout .bottomnav a{flex:1 1 0;min-width:0;text-align:center;font-size:10px;font-weight:800;color:#5b6b84;padding:6px 1px;border-radius:999px;text-decoration:none}
+.provider-layout .bottomnav a .n-ico{display:block;font-size:19px;line-height:1.1}
+.provider-layout .bottomnav a.on{background:linear-gradient(120deg,#1e6bff,#7c3aed);color:#fff}
+.provider-layout .bottomnav a[href$="/qr"] .n-ico{background:linear-gradient(145deg,#0b3d91,#1e6bff);color:#fff;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin:-26px auto 2px;box-shadow:0 14px 30px rgba(30,107,255,.45);border:3px solid #fff}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -843,9 +864,9 @@ function shell(active,title,sub,content,isProvider=false){
   const nav=isProvider?PROVIDER_NAV:ADMIN_NAV;
   const base=isProvider?"#/provider/":"#/";
   const s=session.get();
-  return `<div class="layout">
+  return `<div class="layout ${isProvider?"provider-layout":"admin-layout"}">
   <aside class="sidebar">
-    <img class="brand-logo" src="${LOGO}" alt="HELP ME LK"><div class="muted" style="padding:0 8px 10px;font-weight:700">${isProvider?"Provider App":"Admin Panel"}</div>
+    <div class="wordmark">HELP ME <span>LK</span></div><div class="muted" style="padding:0 8px 10px;font-weight:700">${isProvider?"Provider App":"Admin Panel"}</div>
     ${nav.map(([k,i,l])=>`<a class="nav-item ${active===k?"on":""}" href="${base}${k}"><span class="n-ico">${NAV_ICONS[k]||i}</span><span>${l}</span></a>`).join("")}
     <div class="spacer"></div>
     ${isProvider?"":`<a class="btn btn-yellow btn-block" href="#/jobs/new" style="margin-bottom:10px">＋ New Job</a>`}
@@ -871,7 +892,7 @@ function guard(role){
 /* ================= AUTH ================= */
 function authShell(inner){
   return `<div class="auth-wrap"><div class="auth-card">
-  <img class="brand-logo fade-in" src="${LOGO}" alt="HELP ME LK">
+  <div class="wordmark">HELP ME <span>LK</span></div>
   ${inner}</div></div>`;
 }
 function pwField(id,label,ph){return `<div class="field"><label>${label}</label><div class="pw-wrap">
@@ -882,7 +903,7 @@ async function viewAdminLogin(){
   clearInterval(refreshTimer);
   const _s=session.get();if(_s&&_s.role==="admin"){location.hash="#/dashboard";return viewDashboard()}
   await loadAll();
-  const hasAdmin=DB.admins.some(a=>a.email&&a.password_hash);
+  let hasAdmin=DB.admins.some(a=>a.email&&a.password_hash);try{const _r=await sb.rpc("admin_exists");if(!_r.error)hasAdmin=!!_r.data}catch(e){}
   $("#app").innerHTML=authShell(`
     <h1>${hasAdmin?"Admin Login":"Create Admin Account"}</h1>
     <p class="muted" style="margin-bottom:20px">${hasAdmin?"Welcome back. Login to manage HELPME LK.":"First-time setup — create your admin login."}</p>
@@ -913,9 +934,11 @@ async function viewAdminLogin(){
         if(r.error)throw r.error;
         session.set({role:"admin",id:r.data.user_id,name,email,photo_url:r.data.photo_url||""});
       }else{
-        const {data,error}=await sb.from("admins").select("*").eq("email",email).maybeSingle();
-        if(error)throw error;
-        if(!data||data.password_hash!==hash){$("#a-btn").disabled=false;return err("Wrong Email or Password")}
+        let data=null;
+        const _v=await sb.rpc("verify_admin",{p_email:email,p_hash:hash});
+        if(!_v.error&&_v.data)data=_v.data;
+        else{const _q=await sb.from("admins").select("*").eq("email",email).maybeSingle();if(_q.data&&_q.data.password_hash===hash)data=_q.data}
+        if(!data){$("#a-btn").disabled=false;return err("Wrong Email or Password")}
         session.set({role:"admin",id:data.user_id,name:data.display_name||data.full_name||data.name||"Admin",email,photo_url:data.photo_url||""});
       }
       showIntro();setTimeout(()=>{location.hash="#/dashboard";route()},900);
@@ -1025,7 +1048,7 @@ async function viewProviderDashboard(){
     <div style="height:10px;background:rgba(255,255,255,.25);border-radius:999px;margin-top:16px"><div style="height:100%;width:${Number(p.commission_due)?65:100}%;background:linear-gradient(90deg,#ffc107,#ff8a00);border-radius:999px"></div></div><button class="btn" style="width:100%;background:#eaf2ff;color:#0b3d91;border-radius:999px;padding:16px;font-weight:900;margin-top:18px">PAY NOW →</button>
   </div>
   <div class="card" style="display:flex;align-items:center;gap:16px;margin-top:16px">${avatarHTML(p,"lg")}<div class="grow"><h2 style="margin:0">${esc(p.name)} ✔</h2><div class="small">✔ Verified</div><div class="small">★ ${Number(p.rating||0).toFixed(1)} · ${esc(p.work_type||"")} · ${esc(p.city||"")}</div></div><div style="font-size:28px;color:#1e6bff">›</div></div>
-  ${newJobBanner(jobs)}<div class="card" style="margin-top:16px;background:#ccfbf1;border:2px solid #5eead4;display:flex;align-items:center;gap:14px"><div style="font-size:34px">▣</div><div class="grow"><b>My QR</b><div class="small">${String(p.qr_status||"INACTIVE").toUpperCase()==="ACTIVE"?"QR ACTIVE — customer can scan after the job":"QR INACTIVE — activates when a job is assigned"}</div></div><a class="btn" href="#/provider/qr" style="background:#0f766e;color:#fff">OPEN QR</a></div>${providerChartHTML(jobs,p,earnings)}${providerInsightsHTML(jobs,p,earnings)}
+  ${newJobBanner(jobs)}<div class="card" style="margin-top:16px;background:linear-gradient(145deg,#0f766e,#14b8a6);color:#fff;border:2px solid #5eead4;display:flex;align-items:center;gap:14px"><div style="font-size:34px">▣</div><div class="grow"><b>My QR</b><div class="small">${String(p.qr_status||"INACTIVE").toUpperCase()==="ACTIVE"?"QR ACTIVE — customer can scan after the job":"QR INACTIVE — activates when a job is assigned"}</div></div><a class="btn" href="#/provider/qr" style="background:#0f766e;color:#fff">OPEN QR</a></div>${providerChartHTML(jobs,p,earnings)}${providerInsightsHTML(jobs,p,earnings)}
   `,true);
   autoRefresh(viewProviderDashboard);
 }
@@ -1126,7 +1149,7 @@ function celebrateHearts(){const icons=["❤️","💙","🧡","💛","⭐"];
 async function viewReviewPage(token){
   clearInterval(refreshTimer);reviewRating=0;showIntro();
   $("#app").innerHTML=`<div class="auth-wrap"><div class="auth-card" style="text-align:center">
-    <img class="brand-logo fade-in" src="${LOGO}" alt="HELP ME LK">
+    <div class="wordmark">HELP ME <span>LK</span></div>
     <div class="skeleton" style="height:18px;margin:22px 30px 10px"></div><div class="skeleton" style="height:18px;margin:0 50px"></div></div></div>`;
   if(!sb){$("#app").innerHTML=authShell(`<h1 style="text-align:center">⚠️</h1><p class="muted" style="text-align:center">System is being set up. Please try again soon.</p>`);return}
   await loadAll();
@@ -1187,7 +1210,7 @@ async function viewReviewPage(token){
       <div class="field" style="margin-top:10px"><label>${t().writeReview}</label>
         <textarea id="r-comment" rows="3" style="font-size:16px">${esc(custComment)}</textarea></div>`;
     $("#app").innerHTML=`<div class="auth-wrap"><div class="auth-card">
-      <img class="brand-logo fade-in" src="${LOGO}" alt="HELP ME LK">
+      <div class="wordmark">HELP ME <span>LK</span></div>
       <div class="intro-thanks fade-in"><h2>🙏 ${t().intro}</h2><p>${t().introSub}</p></div>
       <div class="fade-in-d1" style="margin-top:16px">
         <div class="row" style="justify-content:space-between"><b class="small">${stepLabel()}</b>
@@ -1217,7 +1240,7 @@ async function viewReviewPage(token){
       if(r.error){nxt.disabled=false;return err(r.error.message)}
       celebrateHearts();
       $("#app").innerHTML=`<div class="auth-wrap"><div class="auth-card" style="text-align:center">
-        <img class="brand-logo fade-in" src="${LOGO}" alt="HELP ME LK">
+        <div class="wordmark">HELP ME <span>LK</span></div>
         <svg class="tick-wrap" viewBox="0 0 110 110"><circle class="tick-circle" cx="55" cy="55" r="48"/><path class="tick-mark" d="M35 56 L50 71 L77 40"/></svg>
         <h1>${t().thanks}</h1>
         <p style="font-weight:700;color:var(--dark);margin:12px 0 8px;line-height:1.6">${reviewLang==="si"?"HELP ME LK අපව තෝරාගත්තාට හදවතින්ම ස්තූතියි.":reviewLang==="ta"?"HELP ME LK ஐத் தேர்ந்தெடுத்ததற்கு மனமார்ந்த நன்றி.":"Thank you for choosing HELP ME LK."}</p>
