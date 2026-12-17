@@ -555,6 +555,7 @@ tbody tr:hover{background:#f2f8ff}
  table td{border-bottom:1px solid #edf2f9}
  .kpi{border-top:4px solid #1e6bff}
 }
+.auth-card img{display:none}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -807,7 +808,6 @@ async function viewProviderLogin(){
   clearInterval(refreshTimer);
   const _s=session.get();if(_s&&_s.role==="provider"){location.hash="#/provider/dashboard";return viewProviderDashboard()}
   $("#app").innerHTML=authShell(`
-    <div class="intro-thanks fade-in" style="margin:0 0 20px"><h2>Thank you for choosing HELPME LK.</h2><p>FIND • CONNECT • GET HELP</p></div>
     <h1 class="fade-in-d1">Provider Login</h1><p class="muted fade-in-d1" style="margin-bottom:20px">Login to see your jobs, QR code and commission.</p>
     ${setupBanner()}<div id="auth-err"></div>
     <div class="field"><label>Email Address</label><input id="p-email" type="email" placeholder="you@example.com" autocomplete="email"></div>
