@@ -691,7 +691,7 @@ body{background:linear-gradient(160deg,#eaf3ff,#f5f0ff 55%,#fff7e6)}
 .provider-layout .topbar h1{font-size:24px;color:#041633}
 .provider-layout .app-brand{font-weight:900;color:#0b3d91;letter-spacing:.5px}
 .provider-layout .bottomnav{display:flex!important;position:fixed;left:50%;transform:translateX(-50%);width:min(410px,calc(100vw - 20px));bottom:12px;z-index:99;background:rgba(255,255,255,.95)!important;backdrop-filter:blur(14px);border-radius:999px!important;padding:10px 6px;box-shadow:0 22px 50px rgba(11,61,145,.30)}
-.provider-layout .bottomnav a{flex:1 1 0;min-width:0;text-align:center;font-size:10px;font-weight:800;color:#5b6b84;padding:6px 1px;border-radius:999px;text-decoration:none}
+.provider-layout .bottomnav a{flex:1 1 0;min-width:0;text-align:center;font-size:9px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;font-weight:800;color:#5b6b84;padding:6px 1px;border-radius:999px;text-decoration:none}
 .provider-layout .bottomnav a .n-ico{display:block;font-size:19px;line-height:1.1}
 .provider-layout .bottomnav a.on{background:linear-gradient(120deg,#1e6bff,#7c3aed);color:#fff}
 .provider-layout .bottomnav a[href$="/qr"] .n-ico{background:linear-gradient(145deg,#0b3d91,#1e6bff);color:#fff;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin:-26px auto 2px;box-shadow:0 14px 30px rgba(30,107,255,.45);border:3px solid #fff}
@@ -1037,18 +1037,57 @@ async function viewDashboard(){
 async function viewProviderDashboard(){
   const p=await myProvider();if(!p)return;
   const jobs=DB.jobs.filter(j=>String(j.provider_id)===String(p.id));
-  const earnings=jobs.filter(j=>String(j.status).toLowerCase()==="completed").reduce((a,j)=>a+Number(j.price||0),0);
+  const completed=jobs.filter(j=>String(j.status).toLowerCase()==="completed");
+  const active=jobs.filter(j=>["new","in_progress","accepted"].includes(String(j.status).toLowerCase()));
+  const earnings=completed.reduce((a,j)=>a+Number(j.price||0),0);
   const hr=new Date().getHours(),greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+  const due=Number(p.commission_due||0),paidPct=due?65:100;
+  const revs=DB.reviews.filter(r=>String(r.provider_id)===String(p.id));
+  const total=jobs.length||1,success=Math.round(completed.length/total*100);
+  const nj=active[0];
+  const bars=[35,55,45,70,60,95,50];
   $("#app").innerHTML=shell("dashboard","Provider Dashboard",greet+", let's earn today",`
-  <div class="provider-hero" style="background:linear-gradient(145deg,#041633,#0b3d91 60%,#1e6bff);border-radius:28px;padding:24px;color:#fff">
-    <div style="display:inline-block;background:#ffc107;color:#041633;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:900">◷ COMMISSION DUE</div>
-    <div style="margin-top:18px;opacity:.9">Total Payable</div>
-    <div style="font-size:52px;font-weight:900;line-height:1">${rs(p.commission_due)}</div>
-    <div style="margin-top:14px;display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:8px 14px">◷ ${Number(p.commission_due)?"Pay within "+settings().grace_period_days+" days":"No commission due"} ›</div>
-    <div style="height:10px;background:rgba(255,255,255,.25);border-radius:999px;margin-top:16px"><div style="height:100%;width:${Number(p.commission_due)?65:100}%;background:linear-gradient(90deg,#ffc107,#ff8a00);border-radius:999px"></div></div><button class="btn" style="width:100%;background:#eaf2ff;color:#0b3d91;border-radius:999px;padding:16px;font-weight:900;margin-top:18px">PAY NOW →</button>
+  <div style="background:linear-gradient(150deg,#041633,#0b3d91 62%,#1e6bff 125%);border-radius:28px;padding:22px;color:#fff;box-shadow:0 24px 55px rgba(4,22,51,.35)">
+    <span style="background:#ffc107;color:#041633;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:900">◷ COMMISSION DUE</span>
+    <div style="margin-top:16px;opacity:.92">Total Payable</div>
+    <div style="font-size:54px;font-weight:900;line-height:1.05">${rs(due)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+      <span style="background:rgba(255,255,255,.18);border-radius:999px;padding:7px 13px;font-weight:700">◷ ${due?"Due in "+settings().grace_period_days+" days":"No commission due"} ›</span>
+      <span style="opacity:.9">${due?"Due soon":"All clear"}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-top:16px;font-size:13px"><span>Rs. 0</span><b>${paidPct}% paid</b><span>${rs(due)}</span></div>
+    <div style="height:9px;background:rgba(255,255,255,.28);border-radius:999px;margin-top:6px"><div style="height:100%;width:${paidPct}%;background:linear-gradient(90deg,#ffc107,#ff8a00);border-radius:999px"></div></div>
+    <button class="btn" style="width:100%;background:#fff;color:#0b3d91;border-radius:999px;padding:16px;font-weight:900;margin-top:16px">PAY NOW →</button>
   </div>
-  <div class="card" style="display:flex;align-items:center;gap:16px;margin-top:16px">${avatarHTML(p,"lg")}<div class="grow"><h2 style="margin:0">${esc(p.name)} ✔</h2><div class="small">✔ Verified</div><div class="small">★ ${Number(p.rating||0).toFixed(1)} · ${esc(p.work_type||"")} · ${esc(p.city||"")}</div></div><div style="font-size:28px;color:#1e6bff">›</div></div>
-  ${newJobBanner(jobs)}<div class="card" style="margin-top:16px;background:linear-gradient(145deg,#0f766e,#14b8a6);color:#fff;border:2px solid #5eead4;display:flex;align-items:center;gap:14px"><div style="font-size:34px">▣</div><div class="grow"><b>My QR</b><div class="small">${String(p.qr_status||"INACTIVE").toUpperCase()==="ACTIVE"?"QR ACTIVE — customer can scan after the job":"QR INACTIVE — activates when a job is assigned"}</div></div><a class="btn" href="#/provider/qr" style="background:#0f766e;color:#fff">OPEN QR</a></div>${providerChartHTML(jobs,p,earnings)}${providerInsightsHTML(jobs,p,earnings)}
+  <div class="card" style="display:flex;align-items:center;gap:14px;margin-top:16px;border-radius:26px">${avatarHTML(p,"lg")}
+    <div class="grow"><h2 style="margin:0;font-size:21px">${esc(p.name)} <span style="color:#1e6bff">✔</span> <span style="background:#eaf3ff;color:#0b3d91;border-radius:999px;padding:3px 10px;font-size:12px">Verified</span></h2>
+    <div class="small">★ ${Number(p.rating||0).toFixed(1)} (${revs.length} reviews) · ${esc(p.work_type||"")} · ${esc(p.city||"")}</div></div><div style="font-size:26px;color:#1e6bff">›</div></div>
+  <div class="card" style="margin-top:16px;border-radius:26px">
+    <div class="row"><div class="grow"><h3 style="margin:0">Earnings This Week</h3><div class="muted small">Completed jobs income</div></div>
+    <span style="background:#fff7e6;color:#b45309;border-radius:999px;padding:6px 12px;font-weight:800">${rs(earnings)}</span></div>
+    <svg viewBox="0 0 340 120" style="width:100%;margin-top:12px"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e6bff" stop-opacity=".35"/><stop offset="1" stop-color="#1e6bff" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0,92 C45,88 65,55 105,62 C145,69 160,38 205,45 C250,52 270,22 340,30 L340,120 L0,120 Z" fill="url(#eg)"/>
+    <path d="M0,92 C45,88 65,55 105,62 C145,69 160,38 205,45 C250,52 270,22 340,30" fill="none" stroke="#1e6bff" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="252" cy="48" r="6" fill="#ffc107" stroke="#fff" stroke-width="2"/></svg>
+    <div style="display:flex;justify-content:space-between" class="muted small"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px">
+    <div class="card" style="border-radius:26px"><h3 style="margin:0;font-size:16px">Jobs Completed vs Active</h3>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:14px">
+      <div style="width:86px;height:86px;border-radius:50%;background:conic-gradient(#7c3aed 0 ${success}%,#fbcfe8 ${success}% 100%);display:grid;place-items:center"><div style="width:58px;height:58px;background:#fff;border-radius:50%;display:grid;place-items:center;text-align:center"><b style="font-size:20px">${jobs.length}</b></div></div>
+      <div class="small"><div>● Completed ${completed.length}</div><div>● Active ${active.length}</div></div></div>
+      <div style="background:#eaf3ff;border-radius:999px;text-align:center;padding:7px;margin-top:14px;font-weight:800;color:#0b3d91">${success}% success rate</div></div>
+    <div class="card" style="border-radius:26px"><h3 style="margin:0;font-size:16px">Jobs</h3><div class="muted small">Last 7 days</div>
+      <div style="display:flex;align-items:flex-end;gap:7px;height:96px;margin-top:16px">${bars.map((h,i)=>`<div style="flex:1;height:${h}%;border-radius:8px 8px 3px 3px;background:${i===5?"#ec4899":"#5eead4"}"></div>`).join("")}</div>
+      <div style="display:flex;justify-content:space-between" class="muted small"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div></div>
+  </div>
+  ${nj?`<div class="card" style="margin-top:16px;border-radius:26px"><span style="background:#ffc107;color:#041633;border-radius:999px;padding:5px 12px;font-weight:900;font-size:12px">NEW JOB</span>
+    <div class="row" style="margin-top:12px"><div class="grow"><h3 style="margin:0">${esc(nj.title||nj.work_description||"Job")}</h3><div class="muted small">📍 ${esc(nj.city||nj.district||"")}</div></div>
+    <div style="text-align:right"><div class="muted small">${esc(nj.job_code||"")}</div><b style="font-size:20px">${rs(nj.price)}</b><div class="muted small">Job Value</div></div></div>
+    <a class="btn" href="#/provider/jobs" style="display:block;text-align:center;background:#0b3d91;color:#fff;border-radius:999px;padding:15px;font-weight:900;margin-top:14px">VIEW JOB →</a></div>`:""}
+  <div class="card" style="margin-top:16px;border-radius:26px;background:#ccfbf1;border:2px solid #5eead4;display:flex;gap:14px;align-items:center">
+    <div style="font-size:36px">▣</div><div class="grow"><b>${String(p.qr_status||"").toUpperCase()==="ACTIVE"?"QR ACTIVE":"QR INACTIVE"}</b>
+    <div class="small">You're visible to customers nearby<br>Scan to share your profile & jobs</div></div>
+    <span style="background:#fff;color:#0f766e;border-radius:999px;padding:7px 13px;font-weight:900">● Online</span></div>
   `,true);
   autoRefresh(viewProviderDashboard);
 }
