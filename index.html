@@ -634,6 +634,15 @@ body{background:linear-gradient(135deg,#eaf2ff,#f7f9ff 55%,#fff4e5)!important}
 .btn{border-radius:999px!important;font-weight:900;box-shadow:0 12px 28px rgba(30,107,255,.28)}
 .kpi{border-radius:24px!important}
 input,select,textarea{border-radius:16px!important;padding:14px!important}
+
+/* Fix mobile overlaps */
+*{animation:none!important;transition:none!important}
+@media(max-width:900px){
+ .tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+ .tab{width:100%}
+ table,thead,tbody,tr,td,th{color:#10233f!important;background:#fff!important}
+ .main>*{opacity:1!important;transform:none!important}
+}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
