@@ -948,6 +948,67 @@ h1,h2,h3,.section-title,.wordmark{font-family:Poppins,Inter,sans-serif;letter-sp
 .provider-nav a:nth-child(3) .n-ico svg{width:24px;height:24px}
 .provider-nav a:nth-child(3).on{background:transparent!important;color:#0b3d91!important;box-shadow:none!important}
 @media(max-width:360px){.provider-nav a{font-size:8px!important}.provider-layout .due-amount{font-size:44px!important}}
+
+/* ===== Claude design integration (2026-12-17) — styling only, live data/functions preserved ===== */
+:root{--cl-navy:#061a44;--cl-navy2:#0a2a6e;--cl-blue:#0b4fd1;--cl-blue2:#1f6bff;--cl-blue3:#5b9bff;--cl-sky:#a9caff;--cl-tint:#e8f0ff;--cl-tint2:#f4f8ff;--cl-bg:#f3f6fc;--cl-ink:#0b1a38;--cl-muted:#5a6783;--cl-line:#e4eaf5;--cl-yellow:#ffc21a;--cl-orange:#ff8a00;--cl-grad:linear-gradient(135deg,#1f6bff 0%,#0b4fd1 45%,#082a7a 100%);--cl-hero:linear-gradient(135deg,#072260 0%,#0a3691 55%,#0b4fd1 100%);--cl-shadow:0 6px 20px rgba(11,35,90,.08)}
+body{background:radial-gradient(900px 480px at 85% -10%,rgba(31,107,255,.14),transparent 60%),var(--cl-bg);color:var(--cl-ink)}
+:focus-visible{outline:3px solid rgba(31,107,255,.45);outline-offset:2px}
+.card{border-radius:18px!important;box-shadow:var(--cl-shadow)!important;border:1px solid rgba(228,234,245,.9)!important}
+.btn{min-height:48px;border-radius:14px!important;padding:0 20px;font-weight:700;box-shadow:0 8px 20px rgba(11,79,209,.22)}
+.btn-sm{min-height:40px;border-radius:11px!important;padding:0 14px}
+.btn-blue{background:var(--cl-grad)!important;color:#fff!important}
+.btn-yellow{background:linear-gradient(135deg,#ffd34d,#ff9d0a)!important;color:var(--cl-navy)!important;box-shadow:0 8px 20px rgba(255,157,10,.3)!important}
+.btn-ghost{background:#fff!important;color:var(--cl-blue)!important;border:1.5px solid var(--cl-blue)!important;box-shadow:none!important}
+.btn-green{background:linear-gradient(135deg,#22c55e,#15803d)!important;color:#fff!important;border:0!important}
+.btn-red{background:linear-gradient(135deg,#f87171,#dc2626)!important;color:#fff!important;border:0!important}
+input,select,textarea{min-height:48px;border-radius:12px!important;border:1.5px solid #d6e0f2!important;background:var(--cl-tint2)!important;padding:10px 14px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--cl-blue2)!important;background:#fff!important;box-shadow:0 0 0 3px rgba(31,107,255,.15)!important}
+.field label{font-size:12.5px;font-weight:700;color:var(--cl-navy2)}
+.badge,.pill,.status{border-radius:8px!important;font-weight:700}
+.wordmark{letter-spacing:-.02em}.wordmark span{color:var(--cl-orange)!important}
+/* Provider — Claude hero/cards/nav, scroll clearance fixes nav overlap */
+.provider-layout .main{padding-bottom:calc(128px + env(safe-area-inset-bottom))!important}
+.provider-layout .due-card,.provider-layout .free-jobs-card{background:var(--cl-hero)!important;border-radius:22px!important;box-shadow:0 14px 30px rgba(8,42,122,.28)!important}
+.provider-layout .due-amount{font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.provider-nav{height:68px!important;border-radius:26px!important;background:rgba(255,255,255,.78)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 14px 34px rgba(6,26,68,.2)!important;backdrop-filter:blur(20px) saturate(1.7)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7)!important;bottom:calc(12px + env(safe-area-inset-bottom))!important}
+.provider-nav a{height:56px!important;border-radius:18px!important;color:#6a7590!important}
+.provider-nav a.on{background:var(--cl-tint)!important;color:var(--cl-blue)!important;box-shadow:none!important}
+.provider-nav a.on:after{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:14px;height:3px;border-radius:3px;background:var(--cl-blue2)}
+.provider-nav a:nth-child(3).on:after{display:none}
+.provider-nav a:nth-child(3) .n-ico{width:62px!important;height:62px!important;margin-top:-38px!important;background:linear-gradient(145deg,#3d85ff,#0b4fd1 50%,#072260)!important;border:4px solid #fff!important;box-shadow:0 10px 26px rgba(11,79,209,.5)!important}
+/* Admin — Claude navy sidebar, tint canvas, KPI/table/filter polish; mobile bottom clearance */
+.admin-layout{background:var(--cl-bg)!important}
+.admin-layout .main{background:var(--cl-bg)!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+.admin-layout .sidebar{background:linear-gradient(180deg,var(--cl-navy),var(--cl-navy2))!important;border-radius:20px}
+.admin-layout .nav-item{border-radius:12px!important;min-height:44px}
+.admin-layout .nav-item.on{background:var(--cl-grad)!important;color:#fff!important;box-shadow:0 8px 20px rgba(11,79,209,.35)}
+.admin-layout .card{padding:16px}
+.admin-layout table{border-collapse:separate;border-spacing:0}
+.admin-layout th{background:var(--cl-tint)!important;color:var(--cl-navy2)!important}
+.admin-layout tbody tr:nth-child(even) td{background:#f8fbff}
+.admin-layout .table-wrap{overflow:auto;-webkit-overflow-scrolling:touch;border-radius:16px}
+.admin-nav{height:68px!important;border-radius:26px!important;background:rgba(255,255,255,.86)!important;backdrop-filter:blur(20px) saturate(1.7)!important;box-shadow:0 14px 34px rgba(6,26,68,.2)!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;overflow-x:auto!important}
+.admin-nav a{min-width:56px;border-radius:18px!important}
+.admin-nav a.on{background:var(--cl-tint)!important;color:var(--cl-blue)!important}
+/* Welcome / auth split (Claude welcome structure, existing login IDs/handlers untouched) */
+.auth-wrap{background:radial-gradient(90% 60% at 50% 0,rgba(31,107,255,.55),transparent 70%),linear-gradient(180deg,#05308f,#061f66 46%,var(--cl-bg) 46.2%)!important}
+.auth-card{border-radius:28px!important;box-shadow:0 24px 60px rgba(6,26,68,.22)!important}
+.welcome-hero{text-align:center;color:#fff;margin:-6px -6px 18px;padding:18px 14px 16px;border-radius:22px;background:radial-gradient(90% 80% at 50% 0,rgba(91,155,255,.65),transparent 70%),linear-gradient(160deg,#0a3691,#061a44)}
+.welcome-hero .wordmark{color:#fff!important}
+.welcome-hero p{color:#dbeafe;font-size:13.5px;line-height:1.55;margin-top:6px}
+.welcome-points{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.welcome-points span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:700}
+/* QR review — Claude language cards, progress, stars, tick */
+.lang-btn{min-height:64px;border-radius:18px!important;background:#fff!important;border:1.5px solid var(--cl-line)!important;box-shadow:var(--cl-shadow);color:var(--cl-navy)!important;text-align:left;padding:0 20px!important}
+.lang-btn.on{background:var(--cl-grad)!important;color:#fff!important;border-color:var(--cl-blue)!important}
+.progress{height:7px!important;border-radius:9px!important;background:var(--cl-tint)!important;overflow:hidden}
+.progress>i{background:linear-gradient(90deg,var(--cl-blue3),var(--cl-blue))!important;border-radius:9px}
+.star-pick span{font-size:44px!important;color:#c8d3e8!important;cursor:pointer;padding:4px}
+.star-pick span.on{color:var(--cl-yellow)!important;text-shadow:0 4px 14px rgba(255,194,26,.45)}
+.qr-card{background:var(--cl-hero)!important;border-radius:22px!important;box-shadow:0 14px 30px rgba(8,42,122,.28)!important}
+.tick-circle{stroke:var(--cl-blue2)!important}.tick-mark{stroke:var(--cl-blue)!important}
+@media(max-width:520px){.provider-layout .main,.admin-layout .main{padding-left:14px!important;padding-right:14px!important}.auth-card{padding:22px 18px!important}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -1146,7 +1207,9 @@ function guard(role){
 /* ================= AUTH ================= */
 function authShell(inner){
   return `<div class="auth-wrap"><div class="auth-card">
-  <div class="wordmark">HELP ME <span>LK</span></div>
+  <div class="welcome-hero"><div class="wordmark">HELP ME <span>LK</span></div>
+  <p>Find trusted local service providers.<br>First 5 jobs free for providers.</p>
+  <div class="welcome-points"><span>✓ Verified providers</span><span>★ QR reviews</span><span>◷ 3-day grace</span></div></div>
   ${inner}</div></div>`;
 }
 function pwField(id,label,ph){return `<div class="field"><label>${label}</label><div class="pw-wrap">
