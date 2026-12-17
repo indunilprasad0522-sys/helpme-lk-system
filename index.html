@@ -87,6 +87,11 @@ input,select,textarea{display:block;width:100%;height:50px;border:1px solid #d7d
 .pv-welcome .eye-btn:hover,.pv-welcome .eye-btn.on{color:#1f6bff;background:#e8f0ff}
 .pv-welcome .eye-btn .ic{width:22px;height:22px}
 .pv-welcome .wright button{border-radius:99px;min-height:52px}
+.pv-welcome.login-provider .wleft{background:radial-gradient(90% 60% at 50% 0%,#38bdf8,transparent 65%),linear-gradient(180deg,#1f6bff,#05308f)}
+.pv-welcome.login-admin .wleft{background:radial-gradient(90% 60% at 50% 0%,rgba(255,197,49,.35),transparent 60%),linear-gradient(180deg,#071a3a,#0a2a6e)}
+.pv-welcome .herocopy{color:#fff;padding:14px 16px 4px}.pv-welcome .herocopy h1{font-size:26px;margin:0}.pv-welcome .herocopy p{opacity:.88;margin:6px 0 12px}
+.pv-welcome .herochips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.pv-welcome .herochips span{border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800;background:rgba(255,255,255,.12)}
+.pv-welcome.login-admin .rolepill{background:#fff3d6;color:#8a5a00}.pv-welcome.login-admin .switch{color:#8a5a00;border-color:#f2b705}
 .pv-welcome .switch{background:#fff;color:#0b4fd1;border:1.5px solid #0b4fd1;box-shadow:none}
 @media(min-width:760px){.pv-welcome .wsplit{flex-direction:row;min-height:100%}.pv-welcome .wleft{width:52%;display:flex;flex-direction:column;padding:32px 24px 0;justify-content:space-between}.pv-welcome .wtext{display:block}.pv-welcome .wswoosh{margin:0 -24px;width:calc(100% + 48px)}.pv-welcome .wright{width:48%;padding:32px 48px}}
 #intro .iwel{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#fff;opacity:0;transform:translateY(14px);transition:.8s;padding:0 24px}
@@ -154,6 +159,86 @@ input,select,textarea{display:block;width:100%;height:50px;border:1px solid #d7d
 #app .pv-admin .fchip{padding:8px 14px}
 #app .pv-admin .sbtn{padding:0 12px}
 @media(min-width:760px){.pv-welcome,.pv-welcome .wsplit{height:100%}}
+
+/* ===== admin responsive optimization: mobile + tablet + desktop ===== */
+#app.admin{max-width:100vw}
+.pv-admin,.pv-admin .adm,.pv-admin .amain,.pv-admin .abody,.pv-admin .cols,.pv-admin .kpis,.pv-admin .card,.pv-admin .hero,.pv-admin .tbl,.pv-admin .tr,.pv-admin .form{min-width:0;max-width:100%}
+.pv-admin{overflow:hidden}
+.pv-admin .amain{overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pv-admin img,.pv-admin svg{max-width:100%}
+.pv-admin .row{flex-wrap:wrap}
+.pv-admin .who{min-width:0}
+.pv-admin .who .grow{min-width:0;overflow-wrap:anywhere}
+.pv-admin .chips{max-width:100%}
+.pv-admin .sbtn,.pv-admin .fchip{max-width:100%}
+.pv-admin .field{max-width:100%}
+.pv-admin .field input{width:100%}
+.pv-admin .atop h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-admin .atop h1 small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-admin .amount{font-size:clamp(30px,9vw,40px);overflow-wrap:anywhere}
+.pv-admin .kpi strong{font-size:clamp(18px,5.5vw,22px);overflow-wrap:anywhere}
+.pv-admin .hero .who{flex-wrap:wrap}
+
+/* Mobile: topbar + dock, stacked cards, card tables, thumb-safe forms */
+@media(max-width:899px){
+ #app.admin nav.dock{display:grid}
+ .pv-admin .side{display:none}
+ .pv-admin .atop{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:10px}
+ .pv-admin .atop h1{font-size:19px}
+ .pv-admin .atop .round{width:42px;height:42px}
+ .pv-admin .atop .av{width:42px;height:42px}
+ .pv-admin .abody{padding:4px 14px calc(128px + env(safe-area-inset-bottom));gap:14px}
+ .pv-admin .cols,.pv-admin .cols.two,.pv-admin .cols.form{grid-template-columns:minmax(0,1fr)}
+ .pv-admin .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pv-admin .card,.pv-admin .hero{padding:16px}
+ .pv-admin .tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pv-admin .sbtn{min-height:42px;white-space:normal;text-align:center;justify-content:center}
+ .pv-admin .fchip{min-height:40px;display:inline-flex;align-items:center}
+ .pv-admin .form input,.pv-admin .form select,.pv-admin .field input{min-height:52px;font-size:16px}
+ .pv-admin .pick{flex-wrap:wrap}
+ #app.admin .dock button{font-size:10.5px;min-width:0}
+}
+@media(max-width:479px){
+ .pv-admin .g2{grid-template-columns:minmax(0,1fr)}
+ .pv-admin .hero .g2{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:359px){
+ .pv-admin .kpis{grid-template-columns:minmax(0,1fr)}
+ .pv-admin .tr{grid-template-columns:minmax(0,1fr)}
+ .pv-admin .td.full{grid-column:auto}
+ .pv-admin .atop h1{font-size:17px}
+}
+
+/* Tablet: use the width instead of the phone frame, still dock + stacked */
+@media(min-width:600px) and (max-width:899px){
+ #app.admin{width:min(880px,calc(100vw - 24px));height:min(100dvh - 24px,1024px);border-radius:32px;border-width:6px}
+ .pv-admin .abody{padding-left:20px;padding-right:20px}
+ .pv-admin .atop{padding-left:20px;padding-right:20px}
+}
+@media(min-width:760px) and (max-width:899px){
+ .pv-admin .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pv-admin .cols.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+}
+
+/* Desktop: sidebar, contained tables, two-column forms */
+@media(min-width:900px){
+ #app.admin{width:min(1280px,calc(100vw - 32px));height:min(920px,calc(100vh - 32px));height:min(920px,calc(100dvh - 32px))}
+ .pv-admin .side{width:248px;height:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+ .pv-admin .mi{min-height:48px}
+ .pv-admin .amain{overflow-x:hidden}
+ .pv-admin .abody{width:100%;max-width:1180px;margin:0 auto}
+ .pv-admin .tbl{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+ .pv-admin .tr{min-width:720px}
+ .pv-admin .td{overflow-wrap:anywhere}
+ .pv-admin .form .mt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+ .pv-admin .form input,.pv-admin .form select{min-height:50px}
+ .pv-admin .sbtn{min-height:40px}
+}
+@media(min-width:1200px){
+ .pv-admin .side{width:264px}
+ .pv-admin .abody{padding-left:28px;padding-right:28px}
+ .pv-admin .atop{padding-left:28px;padding-right:28px}
+}
 </style></head><body><div id="app"></div>
 <div id="intro" hidden><div id="flood"></div><div id="lock"><div id="tile">H</div><div id="word"><span class="logo">HELP ME <i>LK</i></span><p>Find. Connect. Get Help.</p></div></div><div class="iwel"><b>Welcome to HELP ME LK</b><span>Your Trusted Service Provider Connection Platform</span></div><svg class="iswoosh" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C90 46 200 36 400 4V16C250 40 110 50 0 36Z" fill="#ffab1f"/><path d="M0 34C110 50 240 42 400 14V44H0Z" fill="#fff"/></svg><button id="skip" class="g sm" data-a="skip">Skip intro</button></div>
 <script>
@@ -220,7 +305,7 @@ else if(Q.step==1)h=`<div class="center">${brand()}</div><h1 class="center">Choo
 else if(Q.step==2)h=`<div class="center stack">${face}<h1>${esc(p.name)}</h1><p>${esc(p.cat)} · ${esc(p.city)}</p><div class="hearts">💙 🧡 💛</div><h2>${t[1]}</h2>${btn('♥ '+t[2],'conf','wide')}</div>`;
 else h=`<div class="center">${face}<h2 class="mt">${t[3]}<br>${esc(p.name)}?</h2><div>${[1,2,3,4,5].map(n=>`<button class="star" aria-label="${n} stars" data-a="star:${n}">★</button>`).join('')}</div><div class="hearts">💙 🧡 💛</div></div><label>${t[4]}<input id="rn" placeholder="${t[4]}"></label><label>${t[5]}<textarea id="rt" placeholder="${t[5]}"></textarea></label><b>${t[6]}</b><div class="radio"><label><input type="radio" name="rec" checked> ${t[7]}</label><label><input type="radio" name="rec"> ${t[8]}</label></div>${btn(t[9],'send','wide')}`;
 return`<main class="wrap stack white"><header class="row">${btn(I('back'),'back','round')}<h2>${Q.step<4&&Q.step>1?t[0]:logo}</h2><small>${Q.step<4?Q.step+' / 3':''}</small></header>${h}${Q.step==4?btn('Done','back','wide'):''}</main>`}
-const login=()=>{const a=auth=='a';return`<main class="pv-welcome"><div class="wsplit"><div class="wleft"><div><div class="wlogo">${brand()}</div><div class="wtext"><div style="font-size:24px;font-weight:700;margin-top:8px">Welcome to</div><div class="logo" style="font-size:44px;color:#fff">HELP ME <i>LK</i></div><div style="font-size:17px">Your Trusted Service Provider<br>Connection Platform</div></div></div><svg class="wswoosh" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C90 40 200 30 400 0V12C250 34 110 44 0 30Z" fill="#ffab1f"/><path d="M0 27C110 44 240 36 400 10V34H0Z" fill="#fff"/></svg></div><div class="wright"><span class="rolepill">${a?'ADMIN WORKSPACE':'PROVIDER APP'}</span><div><h2>${a?'Admin sign in':'Provider sign in'}</h2><p><small>${a?'Manage jobs, providers and commission':'See your jobs, QR, reviews and commission'}</small></p></div><label class="pin">${I('mail')}<input id="le" type="email" placeholder="E-mail Address" aria-label="E-mail Address" autocomplete="email"></label><label class="pin">${I('lock')}<input id="lp" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"><button type="button" class="eye-btn" data-a="eye" aria-label="Show password" aria-pressed="false" title="Show password">${I('eyeOff')}</button></label><button data-a="in:${auth}">Sign In ${I('go')}</button><button class="switch" data-a="auth:${a?'p':'a'}">${a?'Provider sign in':'Admin sign in'}</button><small>Demo: leave the fields empty</small></div></div></main>`};
+const login=()=>{const a=auth=='a';return`<main class="pv-welcome ${a?'login-admin':'login-provider'}"><div class="wsplit"><div class="wleft"><div><div class="wlogo">${brand()}</div><div class="herocopy"><h1>${a?'Admin Workspace':'Provider App'}</h1><p>${a?'Control jobs, providers, customers and commission in one place.':'Your jobs, QR reviews, earnings and commission in one place.'}</p><div class="herochips">${(a?['Jobs','Providers','Commission']:['Jobs','My QR','Earnings']).map(x=>`<span>${x}</span>`).join('')}</div></div></div><svg class="wswoosh" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C90 40 200 30 400 0V12C250 34 110 44 0 30Z" fill="#ffab1f"/><path d="M0 27C110 44 240 36 400 10V34H0Z" fill="#fff"/></svg></div><div class="wright"><span class="rolepill">${a?'ADMIN WORKSPACE':'PROVIDER APP'}</span><div><h2>${a?'Welcome back, Admin':'Welcome back, Provider'}</h2><p><small>${a?'Sign in to manage the HELP ME LK system':'Sign in to see your jobs, QR, reviews and commission'}</small></p></div><label class="pin">${I('mail')}<input id="le" type="email" placeholder="E-mail Address" aria-label="E-mail Address" autocomplete="email"></label><label class="pin">${I('lock')}<input id="lp" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"><button type="button" class="eye-btn" data-a="eye" aria-label="Show password" aria-pressed="false" title="Show password">${I('eyeOff')}</button></label><button data-a="in:${auth}">Sign In ${I('go')}</button><button class="switch" data-a="auth:${a?'p':'a'}">${a?'Provider sign in':'Admin sign in'}</button><small>Demo: leave the fields empty</small></div></div></main>`};
 function nav(){const a=role=='a',it=a?[['Dashboard','home','Home'],['Jobs','job','Jobs'],['New Job','plus','New job'],['Providers','users','Providers'],['More','gear','More']]:[['Dashboard','home','Home'],['Jobs','job','Jobs'],['My QR','qr','QR'],['Commission','pay','Commission'],['Profile','user','Profile']],on=a&&!it.some(x=>x[0]==view)?'More':view;return`<nav class="dock">${it.map(([v,i,l],n)=>`<button class="${n==2?'mid':''} ${on==v?'on':''}" data-a="go:${v}"><i>${I(i)}</i>${l}</button>`).join('')}</nav>`}
 function render(){const old=$('#sc'),y=old&&last==view?old.scrollTop:0;last=view;let h,n='',dark=role=='p'&&(view=='Jobs'||view=='My QR');
 if(view=='login')h=login();else if(view=='review')h=review();else if(role=='a'){h=adminShell(AV[view]());n=nav()}else{h=`<main class="wrap stack">${PV[view](me)}</main>`;n=nav()}
