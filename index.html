@@ -702,6 +702,35 @@ body{background:linear-gradient(160deg,#eaf3ff,#f5f0ff 55%,#fff7e6)}
 .auth-card{background-image:none!important}
 
 .qr-teal-card{background:linear-gradient(145deg,#ccfbf1,#99f6e4)!important;color:#064e3b!important;border:2px solid #14b8a6!important}
+
+/* Arena AI admin design adapted to HELP ME LK */
+body:has(.admin-layout){background:#f0f5fc}
+.admin-layout{font-family:Inter,system-ui,sans-serif;color:#14223a}
+.admin-layout .sidebar{width:244px;background:#0b1933!important;color:#c8d3e8;padding:22px 14px}
+.admin-layout .sidebar .wordmark{color:#fff;font-size:22px;text-align:left;padding:0 6px}
+.admin-layout .sidebar .muted{color:#8495b2!important;font-size:10px;letter-spacing:1.4px;text-transform:uppercase}
+.admin-layout .nav-item{display:flex;align-items:center;gap:11px;min-height:40px;padding:0 11px;margin:3px 0;border-radius:9px;color:#a9b7ce!important;font-size:14px;font-weight:600;text-decoration:none}
+.admin-layout .nav-item:hover{background:rgba(255,255,255,.06);color:#fff!important}
+.admin-layout .nav-item.on{background:linear-gradient(100deg,rgba(53,110,230,.38),rgba(42,96,192,.14))!important;color:#fff!important;box-shadow:inset 3px 0 0 #63a3ff}
+.admin-layout .main{background:#f0f5fc;padding:28px 32px 50px}
+.admin-layout .topbar{background:rgba(255,255,255,.95);border:1px solid #e7ecf3;border-radius:14px;padding:16px 20px;box-shadow:0 2px 8px rgba(30,54,89,.04)}
+.admin-layout .topbar h1{font-size:27px;letter-spacing:-.7px;color:#17243a}
+.admin-layout .card{background:#fff!important;border:1px solid #e8edf4!important;border-radius:13px!important;box-shadow:0 2px 6px rgba(30,54,89,.035)!important;padding:18px}
+.admin-layout .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.admin-layout .kpi{min-height:128px}
+.admin-layout .kpi .num{font-size:30px;font-weight:800;letter-spacing:-.8px;color:#17243a}
+.admin-layout .kpi .lbl{color:#738198;font-size:13px;font-weight:600;margin-top:6px}
+.admin-layout .kpi:nth-child(1){border-top:4px solid #2e6bea!important}
+.admin-layout .kpi:nth-child(2){border-top:4px solid #e59b32!important}
+.admin-layout .kpi:nth-child(3){border-top:4px solid #8259df!important}
+.admin-layout .kpi:nth-child(4){border-top:4px solid #18a875!important}
+.admin-layout .kpi:nth-child(5){border-top:4px solid #ec4899!important}
+.admin-layout .kpi:nth-child(6){border-top:4px solid #14b8a6!important}
+.admin-layout .btn{border-radius:9px!important}
+.admin-layout table{width:100%;border-collapse:collapse}
+.admin-layout th{color:#92a0b3;font-size:11px;letter-spacing:1px;text-transform:uppercase;text-align:left;padding:10px}
+.admin-layout td{padding:12px 10px;border-top:1px solid #eef2f7}
+@media(max-width:900px){.admin-layout .sidebar{display:none}.admin-layout .main{padding:16px 14px 110px}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
