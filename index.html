@@ -589,6 +589,11 @@ body{background:linear-gradient(135deg,#eaf2ff,#f7f9ff 55%,#fff4e5)!important}
 .topbar{background:linear-gradient(90deg,#0b3d91,#1e6bff)!important;color:#fff!important}
 .topbar h1,.topbar .sub{color:#fff!important}
 @media(max-width:900px){body{background:#04122e!important}.card{background:#0a214d!important;color:#fff}}
+
+/* Provider visible redesign */
+.provider-hero{background:linear-gradient(135deg,#041633,#0b3d91 55%,#ff7a00 140%)!important;border-radius:28px!important;box-shadow:0 28px 70px rgba(4,22,51,.35)}
+.kpi{border-radius:24px!important}
+@media(max-width:900px){.card{background:linear-gradient(160deg,#0a214d,#071633)!important}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -1565,7 +1570,7 @@ function showIntro(){
 
 /* ================= ROUTER ================= */
 async function route(){
-  if(!window._introShown||sessionStorage.getItem("intro_path")!==location.hash){showIntro();window._introShown=true;sessionStorage.setItem("intro_path",location.hash)}
+  if(!window._introShown){showIntro();window._introShown=true}
   const hash=location.hash.replace(/^#/,"")||"/login";
   const parts=hash.split("/").filter(Boolean);
   try{
