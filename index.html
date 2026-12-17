@@ -700,6 +700,8 @@ body{background:linear-gradient(160deg,#eaf3ff,#f5f0ff 55%,#fff7e6)}
 .provider-layout .topbar .sub{color:#5b6b84!important}
 .auth-card:before{background:linear-gradient(160deg,#041a4d,#1e6bff 65%,#7c3aed 130%)!important}
 .auth-card{background-image:none!important}
+
+.qr-teal-card{background:linear-gradient(145deg,#ccfbf1,#99f6e4)!important;color:#064e3b!important;border:2px solid #14b8a6!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -1089,7 +1091,7 @@ async function viewProviderDashboard(){
     <div class="row" style="margin-top:12px"><div class="grow"><h3 style="margin:0">${esc(nj.title||nj.work_description||"Job")}</h3><div class="muted small">📍 ${esc(nj.city||nj.district||"")}</div></div>
     <div style="text-align:right"><div class="muted small">${esc(nj.job_code||"")}</div><b style="font-size:20px">${rs(nj.price)}</b><div class="muted small">Job Value</div></div></div>
     <a class="btn" href="#/provider/jobs" style="display:block;text-align:center;background:#0b3d91;color:#fff;border-radius:999px;padding:15px;font-weight:900;margin-top:14px">VIEW JOB →</a></div>`:""}
-  <div class="card" style="margin-top:16px;border-radius:26px;background:linear-gradient(145deg,#ccfbf1,#99f6e4);color:#064e3b;border:2px solid #14b8a6;display:flex;gap:14px;align-items:center">
+  <div class="card qr-teal-card" style="margin-top:16px;border-radius:26px;color:#064e3b;border:2px solid #14b8a6;display:flex;gap:14px;align-items:center">
     <div style="font-size:36px">▣</div><div class="grow"><b>${String(p.qr_status||"").toUpperCase()==="ACTIVE"?"QR ACTIVE":"QR INACTIVE"}</b>
     <div class="small">You're visible to customers nearby<br>Scan to share your profile & jobs</div></div>
     <span style="background:#fff;color:#0f766e;border-radius:999px;padding:7px 13px;font-weight:900">● Online</span></div>
