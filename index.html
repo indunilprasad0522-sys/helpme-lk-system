@@ -796,6 +796,9 @@ body:has(.admin-layout){background:#eef4fb;padding:14px}
 @keyframes introTileSeq{0%{transform:scale(.7);opacity:0;background:#e8f0fe;color:#1455d9;box-shadow:none}18%{transform:scale(1);opacity:1;background:#e8f0fe;color:#1455d9}34%{background:linear-gradient(145deg,#1e6bff,#0b3d91);color:#fff;transform:scale(1.06)}52%{transform:translateY(-34px) scale(.82);opacity:1}72%,100%{transform:translateY(-58px) scale(.7);opacity:0}}
 @keyframes introNameSeq{0%,42%{opacity:0;transform:translateY(26px)}62%,84%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-18px)}}
 .provider-layout .screen{position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;height:auto!important;overflow:visible!important}
+
+#intro:before{content:none!important;display:none!important}
+.provider-layout .screen img{max-width:100%}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1e6bff">
@@ -1770,7 +1773,7 @@ async function viewProviderQR(){
       <div style="font-size:32px;font-weight:900;color:#0b1f4d">My Service QR</div>
       <div style="color:#64748b;margin:8px 0 20px">Show this QR to customer after work</div>
       <div style="border:2px solid #bfdbfe;border-radius:24px;padding:16px;width:fit-content;margin:auto">
-        <img src="${qrImgURL(p.qr_token,320)}" alt="My QR" style="width:min(280px,72vw);height:auto;display:block"></div>
+        <img src="${qrImgURL(p.qr_token,320)}" alt="My QR" style="width:min(240px,64vw);height:auto;display:block"></div>
       <div style="text-align:left;margin-top:22px;border-top:1px solid #eef2f7;padding-top:18px">
         <div style="color:#64748b">Provider</div>
         <div style="font-size:23px;font-weight:900">${esc(p.name)} <span class="pill" style="background:#dbeafe;color:#1455d9">🔧 ${esc(p.work_type||"")}</span></div>
