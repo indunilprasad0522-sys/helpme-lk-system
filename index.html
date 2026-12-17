@@ -970,13 +970,13 @@ async function viewProviderJobs(){
   if(pJobTab!=="ALL")jobs=jobs.filter(j=>String(j.status).toLowerCase()===pJobTab);
   $("#app").innerHTML=shell("jobs","My Jobs","Jobs assigned to you",`
   <div class="tabs">${["ALL","new","in_progress","completed"].map(t=>`<button class="tab ${pJobTab===t?"on":""}" onclick="pJobTab='${t}';viewProviderJobs()">${t[0]+t.slice(1).toLowerCase()}</button>`).join("")}</div>
-  <div class="card">${providerJobsTable(jobs)}
+  <div>${jobs.map(j=>`<div class="card" style="margin:12px 0;border-radius:24px"><div class="small">${esc(j.job_code||"")}</div><h3>${esc(j.work_description||j.category||"Job")}</h3><p>${esc(j.customer_name||"")} · ${esc(j.city||"")}</p><b>${rs(j.price)}</b> <span class="badge">${esc(j.status)}</span></div>`).join("")||'<div class="card">No jobs</div>'}<div class="card" style="display:none">${providerJobsTable(jobs)}
   <p class="muted" style="margin-top:12px">ℹ️ A job is completed when the customer scans your QR code, or by the Admin.</p></div>`,true);
 }
 async function viewProviderQR(){
   const p=await myProvider();if(!p)return;clearInterval(refreshTimer);
   $("#app").innerHTML=shell("qr","My QR Code","Show this to your customer after the job",`
-  <div class="card" style="max-width:520px;margin:auto">${qrSectionHTML(p,false)}
+  <div class="card" style="max-width:520px;margin:auto;border:3px solid #1e6bff;border-radius:28px;text-align:center">${qrSectionHTML(p,false)}
   <p class="muted" style="text-align:center;margin-top:14px">${esc(p.qr_message||settings().qr_message||"")}</p></div>`,true);
 }
 async function viewProviderCommission(){
@@ -985,7 +985,7 @@ async function viewProviderCommission(){
   const g=graceInfo(p);
   $("#app").innerHTML=shell("commission","My Commission",
     `First ${settings().free_jobs} jobs free, then ${settings().commission_percent}%`,`
-  <div class="grid kpis" style="margin-bottom:16px">
+  <div class="provider-hero" style="background:linear-gradient(145deg,#041633,#0b3d91,#1e6bff);color:#fff;border-radius:28px;padding:24px;margin-bottom:16px"><div>◷ COMMISSION DUE</div><div style="font-size:48px;font-weight:900">${rs(p.commission_due)}</div><div>${g.label}</div></div><div class="grid kpis" style="margin-bottom:16px">
     <div class="card kpi yellow"><div class="ico">💰</div><div class="num" style="font-size:24px">${rs(p.commission_due)}</div><div class="lbl">Total Due · ${g.label}</div></div>
     <div class="card kpi"><div class="ico">✅</div><div class="num">${p.completed_jobs||0}</div><div class="lbl">Completed Jobs</div></div>
     <div class="card kpi"><div class="ico">✅</div><div class="num" style="font-size:24px">${rs(p.commission_paid_total||0)}</div><div class="lbl">Commission Paid</div></div>
