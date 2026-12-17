@@ -483,6 +483,28 @@ nav.dock.dock6{grid-template-columns:repeat(6,minmax(0,1fr))}nav.dock.dock6 butt
 .pv-admin .jobstool .fchip{padding:5px 12px!important;min-height:30px!important;font-size:12px}
 .pv-admin .jobstool .field input{min-height:38px!important;height:38px;font-size:13px!important;padding-left:38px}
 .pv-admin .jobstool .field svg{left:12px;top:10px;width:17px;height:17px}
+
+/* ===== login premium redesign ===== */
+.pv-welcome{min-height:100%;background:radial-gradient(70% 50% at 15% 0%,rgba(56,189,248,.5),transparent 60%),radial-gradient(60% 45% at 90% 100%,rgba(255,171,31,.35),transparent 60%),linear-gradient(160deg,#041633,#0b3d91 55%,#1f6bff)}
+.pv-welcome.login-admin{background:radial-gradient(70% 50% at 15% 0%,rgba(255,197,49,.35),transparent 60%),radial-gradient(60% 45% at 90% 100%,rgba(56,189,248,.4),transparent 60%),linear-gradient(160deg,#020d24,#071a3a 55%,#0b2a6e)}
+.pv-welcome .wsplit{gap:0}
+.pv-welcome .wleft{background:transparent!important;padding:28px 24px 8px}
+.pv-welcome .wlogo{background:linear-gradient(160deg,#fff,#eef5ff);border-radius:26px;padding:16px 20px;box-shadow:0 24px 50px rgba(0,10,50,.45),inset 0 1px 0 #fff;max-width:300px;margin:0 auto}
+.pv-welcome .wlogo img{max-width:100%;height:auto;display:block}
+.pv-welcome .herocopy h1{font-size:30px;letter-spacing:-.02em;color:#fff}
+.pv-welcome .herocopy p{color:#dbeafe}
+.pv-welcome .herochips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(8px)}
+.pv-welcome .wswoosh{display:none}
+.pv-welcome .wright{margin:18px;background:rgba(255,255,255,.96);border-radius:30px;padding:28px 24px;box-shadow:0 30px 70px rgba(0,10,50,.45);display:flex;flex-direction:column;gap:14px}
+.pv-welcome .wright h2{font-size:26px;letter-spacing:-.02em;color:#071a3a;margin:0}
+.pv-welcome .rolepill{align-self:flex-start;background:linear-gradient(135deg,#1f6bff,#0b3d91);color:#fff}
+.pv-welcome.login-admin .rolepill{background:linear-gradient(135deg,#ffc531,#ff8a1f);color:#3a2400}
+.pv-welcome .pin input{min-height:56px;border-radius:18px;border:1.5px solid #d6e0f2;background:#f7faff;font-size:16px}
+.pv-welcome .pin input:focus{border-color:#1f6bff;box-shadow:0 0 0 4px rgba(31,107,255,.16)}
+.pv-welcome .wright>button[data-a^="in:"]{min-height:56px;border-radius:18px;background:linear-gradient(135deg,#1f6bff,#0b3d91);color:#fff;font-size:16px;font-weight:800;box-shadow:0 16px 32px rgba(11,79,209,.35)}
+.pv-welcome.login-admin .wright>button[data-a^="in:"]{background:linear-gradient(135deg,#ffc531,#ff8a1f);color:#3a2400;box-shadow:0 16px 32px rgba(255,138,31,.35)}
+.pv-welcome .switch{border-radius:18px;min-height:50px;background:#fff}
+@media(min-width:760px){.pv-welcome .wright{margin:32px;align-self:center}.pv-welcome .wleft{justify-content:center}}
 </style></head><body><div id="app"></div>
 <div id="intro" hidden><div id="flood"></div><div id="lock"><div id="tile">H</div><div id="word"><span class="logo">HELP ME <i>LK</i></span><p>Find. Connect. Get Help.</p></div></div><div class="iwel"><b>Welcome to HELP ME LK</b><span>Your Trusted Service Provider Connection Platform</span></div><svg class="iswoosh" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C90 46 200 36 400 4V16C250 40 110 50 0 36Z" fill="#ffab1f"/><path d="M0 34C110 50 240 42 400 14V44H0Z" fill="#fff"/></svg><button id="skip" class="g sm" data-a="skip">Skip intro</button></div>
 <script>
