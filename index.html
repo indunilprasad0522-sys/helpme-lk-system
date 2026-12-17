@@ -1217,6 +1217,19 @@ tbody tr:nth-child(even) td{background:#f8fbff!important}
 .progress{background:var(--st-surface-high)!important}
 .lang-btns button.on,.lang-btns button.active{background:var(--st-blue-tint)!important;color:var(--st-on-blue-tint)!important;border-color:var(--st-royal)!important}
 </style>
+<style id="header-dock-fix-2026-12-17">
+/* H tile: old provider-preview .app rule made it absolute/full-width over header text */
+.app-head .app,.side-brand .app,.auth-hero .app{position:static!important;inset:auto!important;width:48px!important;height:48px!important;flex:0 0 48px!important;overflow:visible!important;margin:0!important}
+.app-head{gap:12px!important;min-width:0}
+.app-head .grow{flex:1 1 auto;min-width:0}
+.app-head h1{margin:2px 0!important;overflow-wrap:break-word}
+.app-head small{display:block;line-height:1.35}
+/* Dock clearance: Download QR and last content always scroll clear of floating dock */
+#sc{scroll-padding-bottom:190px!important}
+.wrap{padding-bottom:calc(184px + env(safe-area-inset-bottom))!important}
+.provider-layout .screen{padding-bottom:calc(176px + env(safe-area-inset-bottom))!important}
+.qr-download-btn{margin-bottom:28px!important;position:relative;z-index:1}
+</style>
 </head>
 <body>
 <script>window.addEventListener("error",e=>{var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML="<div style=\"padding:30px;font-family:sans-serif\">Error: "+(e.message||"unknown")+"</div>"});window.addEventListener("unhandledrejection",e=>{var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML="<div style=\"padding:30px;font-family:sans-serif\">Error: "+((e.reason&&e.reason.message)||e.reason||"unknown")+"</div>"});</script>
