@@ -760,6 +760,7 @@ body:has(.admin-layout){background:#eef4fb;padding:14px}
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </head>
 <body>
+<script>window.addEventListener("error",e=>{var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML="<div style=\"padding:30px;font-family:sans-serif\">Error: "+(e.message||"unknown")+"</div>"});window.addEventListener("unhandledrejection",e=>{var a=document.getElementById("app");if(a&&!a.innerHTML)a.innerHTML="<div style=\"padding:30px;font-family:sans-serif\">Error: "+((e.reason&&e.reason.message)||e.reason||"unknown")+"</div>"});</script>
 <div id="app"></div>
 <div id="toasts"></div>
 <div id="modal-root"></div>
